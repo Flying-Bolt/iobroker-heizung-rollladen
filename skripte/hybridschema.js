@@ -27,6 +27,9 @@ const Q_WW_SOLL = 'ebus.1.ctlv3.messages.HwcTempDesired.fields.value.value';
 const Q_WW_HYST = 'ebus.1.ctlv3.messages.CylinderChargeHyst.fields.value.value';
 const Q_HKPUMPE = 'ebus.1.ctlv3.messages.Hc1PumpStatus.fields.value.value';
 const Q_SIGNAL  = 'ebus.1.global.signal';
+// Gasdurchfluss aus dem Kamerazaehler - der einzige unabhaengige Beleg
+// dafuer, ob der Brenner wirklich laeuft (Messabstand 5 Minuten).
+const Q_GAS_FLUSS = 'mqtt.0.Gasmeter.main.rate_per_time_unit';
 
 // Reglerzeit (Befund 27.11.2026: die Regleruhr lief 59 Minuten vor, dadurch
 // greifen alle Zeitprogramme eine Stunde zu frueh). Wird jetzt staendig
@@ -94,6 +97,19 @@ function speicherLaedt() {
 }
 
 // --- Modus bestimmen --------------------------------------------------
+// Der Stromzaehler unterscheidet Brennerbetrieb und Taktpause nicht: zwischen
+// Ruhelast (~21 W) und Betrieb liegen nur wenige Watt. Der Gaszaehler schon -
+// fliesst Gas, brennt der Brenner. Weil er nur alle 5 Minuten misst, ist eine
+// Null aber kein Beweis, sondern ein Hinweis; der Text sagt das auch so.
+function gasZusatz() {
+    const f = getState(Q_GAS_FLUSS);
+    if (!f || f.val === null || f.val === undefined) return '';
+    const fluss = parseFloat(f.val);
+    if (isNaN(fluss)) return '';
+    if (fluss > 0) return ' - Gas fliesst (' + (fluss * 60).toFixed(2) + ' m3/h)';
+    return ' - kein Gasfluss, vermutlich Taktpause';
+}
+
 function bestimmeModus() {
     if (getState(Q_SIGNAL) && getState(Q_SIGNAL).val === false) {
         return { modus: 'standby', grund: 'eBUS ohne Signal - Anzeige auf Standby' };
@@ -107,10 +123,10 @@ function bestimmeModus() {
     if (gas.an) {
         if (speicherLaedt()) {
             return { modus: 'gas_warmwasser',
-                     grund: 'Gaskessel ' + gas.watt + ' W, Speicher wird geladen' };
+                     grund: 'Gaskessel ' + gas.watt + ' W, Speicher wird geladen' + gasZusatz() };
         }
         return { modus: 'gas_heizen',
-                 grund: 'Gaskessel ' + gas.watt + ' W, Heizbetrieb' };
+                 grund: 'Gaskessel ' + gas.watt + ' W, Heizbetrieb' + gasZusatz() };
     }
 
     // 2. Sonst entscheidet der Statuscode der Waermepumpe.

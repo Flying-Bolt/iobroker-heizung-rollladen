@@ -346,7 +346,7 @@ def baue(alt):
 
     # (2) Regelung und Zeiten
     regelung = [
-        ("Raumtemperatur Zone 1","{a:ebus.1.ctlv3.messages.Z1RoomTemp.fields.value.value;a.toFixed(1)} \u00b0C"),
+        ("Raumtemp. Zone 1 (Regler)","{a:ebus.1.ctlv3.messages.Z1RoomTemp.fields.value.value;a.toFixed(1)} \u00b0C"),
         ("Raum-Soll",          "{a:ebus.1.ctlv3.messages.Z1ActualRoomTempDesired.fields.value.value;a} \u00b0C"),
         ("Betriebsart Heizen", "{a:ebus.1.ctlv3.messages.Z1OpMode.fields.value.value;a==='auto'?'Automatik':a}"),
         ("Betriebsart Wasser", "{a:ebus.1.ctlv3.messages.HwcOpMode.fields.value.value;a==='auto'?'Automatik':a}"),
@@ -379,13 +379,19 @@ def baue(alt):
          'Au\u00dfentemperatur der Kessel \u00fcbernimmt) ist \u00fcber den eBUS nicht lesbar und '
          'steht nur im Installateurmen\u00fc. Von 56 Datenpunkten der W\u00e4rmepumpe '
          'liefern nur <b>f\u00fcnf</b> noch frische Werte &mdash; die \u00fcbrigen sind Karteileichen '
-         'und werden hier bewusst nicht angezeigt.'
-         '</div>' % SCHRIFT, 40, TY + TH + 12, 1920, 72, 4)
+         'und werden hier bewusst nicht angezeigt.<br>'
+         '<b style="color:#8f9bab">Zwei Werte, die man leicht falsch liest:</b> '
+         'Die <i>Raumtemperatur Zone 1</i> stammt vom F\u00fchler <b>im Regler</b> '
+         '(Heizungsraum) &mdash; sie ist <b>nicht</b> die Raumtemperatur der Wohnr\u00e4ume, '
+         'die \u00fcber Homematic IP geregelt werden, und darf nicht mit ihnen verglichen '
+         'werden. Und <i>Gaskessel in Betrieb</i> hei\u00dft nur, dass der Kessel Strom '
+         'zieht; ob der Brenner wirklich l\u00e4uft, sagt allein der <b>Gasdurchfluss</b>.'
+         '</div>' % SCHRIFT, 40, TY + TH + 12, 1920, 112, 4)
 
     return {
         "settings": {
             "style": {"background_class": "", "background": "#000000"},
-            "sizex": "2000", "sizey": "1960",
+            "sizex": "2000", "sizey": "2000",
             "theme": "redmond",
         },
         "widgets": W,

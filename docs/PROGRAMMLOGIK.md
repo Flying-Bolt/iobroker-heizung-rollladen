@@ -500,7 +500,12 @@ Bindung den Zeitstempel prüfen, nicht nur den Wert.** Mehrfeld-Nachrichten (Lau
 eines Verdichters) liegen unter `.fields.runtime.value` / `.fields.cycles.value` — wer nur nach
 `.fields.value.value` sucht, findet sie nicht.
 
-**3. HTML-Entities zerbrechen eine vis-2-Bindung.** Eine Entity endet auf `;`, und genau dieses
+**3. Fühler und Rohrgruppe nicht verwechseln.** Die Fühler am Mischermodul heißen **S1, S2, S9**
+(so auch die eBUS-Felder `s1`/`s2`/`s9`). **R1** ist dagegen die Bezeichnung der
+**Mischer-Rohrgruppe** aus dem Lieferschein. Das Schemabild hatte die Fühler mit R beschriftet,
+die Seitenleiste mit S — dieselbe Größe unter zwei Namen in einem Bild.
+
+**4. HTML-Entities zerbrechen eine vis-2-Bindung.** Eine Entity endet auf `;`, und genau dieses
 Zeichen trennt in der Bindung den Variablenteil vom Ausdruck:
 
 ```
@@ -509,6 +514,27 @@ Zeichen trennt in der Bindung den Variablenteil vom Ausdruck:
 
 **In Bindungen nie `&…;` schreiben, sondern das Zeichen direkt einsetzen** (`⚠`, `✓`, `—`).
 Außerhalb der geschweiften Klammern sind Entities unbedenklich.
+
+## Ein Bauteil aus dem Schema nehmen
+
+`generatoren/hybridschema/anlage_korrigieren.py` zeigt, wie das geht, ohne dass Rohre im Nichts
+enden. In der Beispielanlage waren ein **Pufferspeicher** und eine **Fußbodenheizung**
+eingezeichnet, die es gar nicht gibt.
+
+**Ein Bauteil zu löschen genügt nicht** — seine Leitungen müssen mit:
+
+* Der Puffer hatte einen Vorlauf **hinein** und einen **heraus**. Beide werden zu **einer**
+  durchgehenden Leitung zusammengezogen (Hydraulikstation → Mischerkreis), der Rücklaufstutzen
+  entfällt.
+* Die Fußbodenheizung hatte je einen Vor- und Rücklaufstich; beide entfallen, der Heizkörper
+  bleibt als einziger Verbraucher.
+
+Gearbeitet wird über die **`d`-Attribute**, nicht über die Klassen: Dieselbe Leitung kommt je
+nach Betriebsart ein- oder zweimal vor — einmal als Rohr, einmal als Strömungsanimation.
+
+> **Eine Zeichnung ist kein Beleg für den Bestand.** Was gezeichnet ist, muss es nicht geben;
+> maßgeblich sind Rechnung und Augenschein. Im Zweifel nachfragen, bevor man ein Bauteil
+> beschriftet — sonst steht ein Name an einem Behälter, den niemand je eingebaut hat.
 
 ## Die Bilder beschriften
 
