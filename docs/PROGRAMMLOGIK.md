@@ -516,3 +516,13 @@ Außerhalb der geschweiften Klammern sind Entities unbedenklich.
 in den freien Streifen zwischen Rohrleitung und den Platzhalterrahmen der Messwert-Kacheln, mit
 denselben x-Mitten, damit Typ und Messwert bündig übereinanderstehen. Die Typbezeichnungen stehen
 oben im Skript und sind für die eigene Anlage anzupassen.
+
+Ein Gerät ohne eigene Messwert-Kachel — in der Beispielanlage der Pufferspeicher — bekommt sein
+Schild **senkrecht auf den Zylinder** (Liste `SENKRECHT`, `rotate(-90)`, dunkle Schrift auf hellem
+Blech). Rings um einen solchen Behälter verlaufen meist Leitungen, und der freie Streifen unten
+gehört schon den Kacheln.
+
+**Wo Platz ist, wird gemessen statt geschätzt:** das SVG einmal rendern und die Helligkeit der
+in Frage kommenden Rechtecke prüfen (reines Schwarz = frei). Die Gerätepositionen holt man sich
+nicht per Regex aus der Datei — `transform`-Attribute verfälschen das —, sondern im Browser über
+`getBBox()` der benannten Gruppen (`device-*`).

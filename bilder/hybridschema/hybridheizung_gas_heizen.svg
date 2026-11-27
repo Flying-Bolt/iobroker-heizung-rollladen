@@ -64,6 +64,7 @@
     .sensor-txt { font-family: 'Roboto Condensed', Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #f8fafc; text-anchor: middle; dominant-baseline: central; }
     .legend-txt { font-family: 'Roboto Condensed', Arial, sans-serif; font-size: 20px; font-weight: 400; fill: #e2e8f0; dominant-baseline: central; }
     .type-txt { font-family: 'Roboto Condensed', Arial, sans-serif; font-size: 16px; font-weight: 600; fill: #94a3b8; text-anchor: middle; dominant-baseline: central; letter-spacing: 0.2px; }
+    .type-txt-vert { font-family: 'Roboto Condensed', Arial, sans-serif; font-size: 15px; font-weight: 600; fill: #475569; text-anchor: middle; dominant-baseline: central; letter-spacing: 0.4px; }
     .flow-supply { fill: none; stroke: #fecaca; stroke-width: 4; stroke-dasharray: 14 26; stroke-linecap: round; stroke-linejoin: round; animation: pipeFlow 1.2s linear infinite; }
     .flow-return { fill: none; stroke: #e0f2fe; stroke-width: 4; stroke-dasharray: 14 26; stroke-linecap: round; stroke-linejoin: round; animation: pipeFlow 1.2s linear infinite; }
     .flow-gas { fill: none; stroke: #fef08a; stroke-width: 4; stroke-dasharray: 12 22; stroke-linecap: round; stroke-linejoin: round; animation: pipeFlow 1.1s linear infinite; }
@@ -498,6 +499,7 @@
     <text x="790" y="995" class="type-txt">uniSTOR plus VIH R 200/6 B</text>
     <text x="1107" y="995" class="type-txt">ecoVIT exclusiv VKK 226/4 E</text>
     <text x="1417" y="995" class="type-txt">Rohrgruppe 3-Wege-Mischer R1</text>
+    <text x="648" y="657" class="type-txt-vert" transform="rotate(-90, 648, 657)">Pufferspeicher</text>
   </g>
 
 

@@ -16,6 +16,15 @@ Aufruf:  python3 typen_labels.py <quellordner> <zielordner>
 import io, os, re, sys
 
 # (Mitte x, Typbezeichnung) - Reihenfolge wie die Platzhalterrahmen
+# Senkrecht auf den Zylinder geschrieben, weil dieses Geraet keine
+# Messwert-Kachel hat und rings um es herum Leitungen verlaufen.
+# Ein Typ ist nicht bekannt: der Pufferspeicher steht in keiner der
+# beiden Abschlussrechnungen (Besitzer bestaetigte am 27.11.2026, dass
+# es ihn gibt - Typenschild noch aufzunehmen).
+SENKRECHT = [
+    (648, 657, "Pufferspeicher"),
+]
+
 LABELS = [
     ( 185, "aroTHERM Split VWL 75/5 AS S2"),
     ( 485, "VWL 77/5 IS"),
@@ -24,6 +33,10 @@ LABELS = [
     (1417, "Rohrgruppe 3-Wege-Mischer R1"),
 ]
 Y = 995
+
+STIL_VERT = ("    .type-txt-vert { font-family: 'Roboto Condensed', Arial, sans-serif; "
+             "font-size: 15px; font-weight: 600; fill: #475569; text-anchor: middle; "
+             "dominant-baseline: central; letter-spacing: 0.4px; }\n")
 
 STIL = ("    .type-txt { font-family: 'Roboto Condensed', Arial, sans-serif; "
         "font-size: 16px; font-weight: 600; fill: #94a3b8; text-anchor: middle; "
@@ -37,6 +50,10 @@ def baue_gruppe():
     for cx, text in LABELS:
         t = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
         zeilen.append('    <text x="%d" y="%d" class="type-txt">%s</text>' % (cx, Y, t))
+    for cx, cy, text in SENKRECHT:
+        t = text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        zeilen.append('    <text x="%d" y="%d" class="type-txt-vert" '
+                      'transform="rotate(-90, %d, %d)">%s</text>' % (cx, cy, cx, cy, t))
     zeilen.append('  </g>')
     return "\n".join(zeilen) + "\n\n"
 
@@ -49,7 +66,7 @@ def bearbeite(pfad_ein, pfad_aus):
     m = re.search(r"^.*\.legend-txt \{[^\n]*\n", s, re.M)
     if not m:
         return "FEHLER: .legend-txt nicht gefunden"
-    s = s[:m.end()] + STIL + s[m.end():]
+    s = s[:m.end()] + STIL + STIL_VERT + s[m.end():]
 
     # 2) Gruppe hinter die Platzhalterrahmen setzen
     i = s.find('id="vis2-label-placeholders"')
