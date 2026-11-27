@@ -12,6 +12,7 @@ Es wurde für das Haus einer Familie gebaut und dort 2026 in Betrieb genommen. A
 |---|---|---|---|
 | **Heizung** | `skripte/heizung_ccu.js`, `skripte/heizung_karten.js` | `views/heizung_raeume.json` | Räume nach Geschossen: Ist/Soll, Ventil, Fenster, Profil-Verlauf, Soll ± 0,5 °C, Auto/Manuell, Boost, Profil 1–3 |
 | **Rollladen** | `skripte/rollladen_zeitplan.js` | `views/rollladen.json` | je Raum **einmal hoch, einmal runter** pro Tag — feste Uhrzeit **oder gekoppelt an Sonnenauf-/untergang** (mit Grenzen), dazu ein **Notlauf in der CCU** für den Fall, dass ioBroker ausfällt |
+| **Hybridschema** | `skripte/hybridschema.js` | `views/heizung_schema.json` | Anlagenbild einer Gas-/Wärmepumpen-Hybridheizung (eBUS): fünf Betriebsarten, Live-Messwerte, Typentafel, Zählwerke, Überwachung der Regleruhr |
 | **Thermostat-Wächter** | `skripte/thermostat_waechter.js` | `views/thermostate.json` | meldet Ventilfehler, schwache Batterie, nicht erreichbar per Telegram und als Banner |
 | **Batterie-Ampel** | `skripte/batterien_uebersicht.js` | `views/batterie.json` | rot/gelb/grün je Gerät, Schwelle **je Zelle** (nicht je Gerät) |
 
@@ -22,6 +23,7 @@ Es wurde für das Haus einer Familie gebaut und dort 2026 in Betrieb genommen. A
 
 ## Bilder
 
+![Hybridschema](docs/heizung_schema.png)
 ![Heizung](docs/heizung.png)
 ![Rollladen](docs/rollladen.png)
 ![Thermostat-Wächter](docs/thermostate.png)
@@ -125,6 +127,11 @@ Nur die **Zeitzone** des Rechners muss stimmen.
 Vorlagen für `heizung_karten.js`; `sw_nav.py` baut die Navigationsleiste; `deploy_raeume.py` spielt ein (sichert vorher);
 `cdp_steps.py` macht Screenshots der echten View per Headless-Chrome (nötig, weil `--screenshot` nur den Ladekreis zeigt – 14 s warten).
 Die Pfade in den Generatoren sind Beispiele und müssen angepasst werden.
+
+`generatoren/hybridschema/build_view.py` erzeugt die Schema-View aus einem Abzug des vis-2-Projekts
+(`vv.json` → `vv_neu.json`); `generatoren/hybridschema/typen_labels.py` schreibt die Gerätetypen in die
+fünf SVG-Bilder unter `bilder/hybridschema/`. **Der Generator ist die Quelle der View** – wer die View von
+Hand ändert, muss ihn nachziehen, sonst ist die Änderung beim nächsten Lauf weg.
 
 `generatoren/rollladen/build_view.py` erzeugt die Rollladen-View, `build_script.py` das Zeitplan-Skript aus `vorlage.js`
 und `raeume.json`.

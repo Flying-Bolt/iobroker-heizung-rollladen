@@ -427,3 +427,92 @@ Die CCU selbst wird nur an den dokumentierten Stellen geschrieben: `SET_POINT_TE
 
 Die Präfixe stehen **als Konstante `P` oben im jeweiligen Skript** und **als Text in den Generatoren** (`P = "0_userdata.0.Schwiegereltern."` usw.). Wer sie ändert,
 muss Skript **und** Generator anpassen und die Views neu bauen.
+
+---
+
+# Hybridschema — Anlagenbild einer Gas-/Wärmepumpen-Heizung
+
+**Skript:** `skripte/hybridschema.js` · **View:** `views/heizung_schema.json` ·
+**Generator:** `generatoren/hybridschema/build_view.py` · **Bilder:** `bilder/hybridschema/*.svg`
+
+Gedacht für eine Hybridheizung aus Luft/Wasser-Wärmepumpe und Gas-Brennwertkessel an einem
+gemeinsamen Systemregler, die über **eBUS** mitgelesen wird (Adapter `ebus.1`). Die Anbindung ist
+**ausschließlich lesend** — es wird nichts gesteuert.
+
+## Die fünf Betriebsarten
+
+Fünf deckungsgleiche SVG-Bilder liegen übereinander; sichtbar ist immer genau eines, gesteuert
+über `0_userdata.0.Hybridschema.Modus`:
+
+`standby` · `wp_heizen` · `wp_warmwasser` · `gas_heizen` · `gas_warmwasser`
+
+Das Skript bestimmt den Modus alle 30 Sekunden:
+
+1. Kein eBUS-Signal → `standby`.
+2. Gaskessel über der Einschaltschwelle → je nach Speichertemperatur `gas_warmwasser` oder `gas_heizen`.
+3. Sonst nach dem Statuscode der Wärmepumpe → `wp_warmwasser` oder `wp_heizen`.
+4. Sonst `standby`.
+
+Geschrieben wird **nur, solange `Automatik = true`** ist. Ein Knopfdruck in der View (Wert ohne
+`ack`) schaltet die Automatik selbsttätig ab; der Knopf „Automatik" schaltet sie wieder ein.
+
+## Warum der Gaskessel über den Strom erkannt wird
+
+Ein konventioneller Kessel hängt meist über einen **Buskoppler** am eBUS und liefert dort
+**keine eigenen Messwerte** — keine Kesseltemperatur, keinen Brennerstatus. Ob er brennt, wird
+deshalb aus seiner Leistungsaufnahme geschlossen (Shelly Pro 2PM), mit zwei Schwellen gegen
+Flattern: `Gas_Ein_W` und `Gas_Aus_W`.
+
+> **Das ist ein Schluss, kein Messwert.** Zwischen Ruhelast und Betrieb liegen oft nur wenige
+> Watt, und eine Taktpause sieht aus wie Betrieb. Wer es genau braucht, zieht einen **Gaszähler**
+> hinzu: fließt Gas, brennt der Brenner. Die View zeigt beides nebeneinander.
+
+## Überwachung der Regleruhr
+
+Der Regler führt eine eigene Uhr, nach der **alle Zeitprogramme** laufen (Heizzeiten,
+Warmwasser, Zirkulation). Geht sie falsch, heizt die Anlage zur falschen Zeit — ohne dass
+irgendetwas als Störung erscheint. Das Skript rechnet den Versatz bei jedem Durchlauf nach:
+
+| Datenpunkt | Inhalt |
+|---|---|
+| `Reglerzeit` | Datum und Uhrzeit, wie der Regler sie meldet |
+| `Zeitversatz_Min` | Versatz in Minuten, positiv = Regler geht vor |
+| `Zeitversatz_Text` | Klartext für die Anzeige |
+
+Die View zeigt darüber ein Warnband, das ab fünf Minuten Abweichung von Grün auf Braun wechselt.
+
+> **Der entscheidende Punkt:** Verglichen wird die Reglerzeit mit `…Time.lastup` — dem Zeitpunkt,
+> zu dem der eBUS-Dienst sie **tatsächlich vom Bus geholt** hat — und **nicht** mit „jetzt".
+> Der Regler wird nur alle paar Minuten abgefragt; gegen „jetzt" gerechnet schwankt der Versatz
+> um genau diese Abfragelücke.
+
+## Drei Fallen, die beim Bau Zeit gekostet haben
+
+**1. `ts` ist kein Beleg für Frische.** Der ioBroker-Adapter schreibt einen unveränderten Wert
+immer wieder neu und frischt damit den Zeitstempel `ts` auf, obwohl der eBUS-Dienst längst nichts
+Neues geholt hat. Gemessen: `ts` eine Minute alt, `lastup` 71 Minuten. **Die richtige Prüfgröße
+ist `<nachricht>.lastup`.** Umgekehrt gilt: ein alter `ts` ist ein sicherer Beleg für tot.
+
+**2. Viele eBUS-Datenpunkte sind Karteileichen.** In der Beispielanlage lieferten von 56
+Datenpunkten des Heizgeräts nur **fünf** noch frische Werte; sieben Anzeigen der View waren
+42 Tage eingefroren und zeigten falsche Zahlen, ohne das kenntlich zu machen. **Vor jeder neuen
+Bindung den Zeitstempel prüfen, nicht nur den Wert.** Mehrfeld-Nachrichten (Laufzeit und Starts
+eines Verdichters) liegen unter `.fields.runtime.value` / `.fields.cycles.value` — wer nur nach
+`.fields.value.value` sucht, findet sie nicht.
+
+**3. HTML-Entities zerbrechen eine vis-2-Bindung.** Eine Entity endet auf `;`, und genau dieses
+Zeichen trennt in der Bindung den Variablenteil vom Ausdruck:
+
+```
+{a:…Zeitversatz_Min;Math.abs(a)>5?"&#9888;":"&#10003;"}   → zeigt nur "0"
+```
+
+**In Bindungen nie `&…;` schreiben, sondern das Zeichen direkt einsetzen** (`⚠`, `✓`, `—`).
+Außerhalb der geschweiften Klammern sind Entities unbedenklich.
+
+## Die Bilder beschriften
+
+`generatoren/hybridschema/typen_labels.py` schreibt die Gerätetypen in die fünf SVG-Bilder —
+in den freien Streifen zwischen Rohrleitung und den Platzhalterrahmen der Messwert-Kacheln, mit
+denselben x-Mitten, damit Typ und Messwert bündig übereinanderstehen. Die Typbezeichnungen stehen
+oben im Skript und sind für die eigene Anlage anzupassen.

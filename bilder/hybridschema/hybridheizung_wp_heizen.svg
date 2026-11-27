@@ -1,0 +1,530 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1200" width="1600" height="1200">
+  <defs>
+    <!-- Schraffur für die senkrechte Hauswand -->
+    <pattern id="wallHatch" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="16" height="16" fill="#181b20" />
+      <line x1="0" y1="0" x2="0" y2="16" stroke="#8a94a6" stroke-width="4" />
+    </pattern>
+
+    <!-- Flache 2D-Gehäuseverläufe -->
+    <linearGradient id="cabinetGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e2e8f0" />
+      <stop offset="18%" stop-color="#f8fafc" />
+      <stop offset="84%" stop-color="#f1f5f9" />
+      <stop offset="100%" stop-color="#cbd5e1" />
+    </linearGradient>
+
+    <linearGradient id="cylinderGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#cbd5e1" />
+      <stop offset="24%" stop-color="#f8fafc" />
+      <stop offset="58%" stop-color="#f1f5f9" />
+      <stop offset="100%" stop-color="#b8c4d4" />
+    </linearGradient>
+
+    <linearGradient id="flueGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#64748b" />
+      <stop offset="35%" stop-color="#cbd5e1" />
+      <stop offset="70%" stop-color="#94a3b8" />
+      <stop offset="100%" stop-color="#475569" />
+    </linearGradient>
+
+    <!-- Fußbodenheizung: Rot (Vorlauf) zu Blau (Rücklauf) -->
+    <linearGradient id="ufhGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ee2b2b" />
+      <stop offset="50%" stop-color="#b4697f" />
+      <stop offset="100%" stop-color="#5aa8d6" />
+    </linearGradient>
+
+    <!-- Brennerflamme -->
+    <linearGradient id="flameOuterGrad" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#f97316" />
+      <stop offset="55%" stop-color="#fb923c" />
+      <stop offset="100%" stop-color="#fde047" />
+    </linearGradient>
+    <linearGradient id="flameInnerGrad" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#60a5fa" />
+      <stop offset="45%" stop-color="#fef08a" />
+      <stop offset="100%" stop-color="#ffffff" />
+    </linearGradient>
+
+    <clipPath id="flueClip">
+      <rect x="1134" y="0" width="32" height="328" />
+    </clipPath>
+  </defs>
+
+  <style type="text/css"><![CDATA[
+    .pipe-ebus { fill: none; stroke: #5ec27a; stroke-width: 3; stroke-dasharray: 2 9; stroke-linecap: round; stroke-linejoin: round; }
+    .pipe-ref { fill: none; stroke: #a06ad6; stroke-width: 6; stroke-dasharray: 12 8; stroke-linecap: round; stroke-linejoin: round; }
+    .pipe-gas { fill: none; stroke: #f2c14e; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+    .pipe-supply { fill: none; stroke: #ee2b2b; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+    .pipe-return { fill: none; stroke: #5aa8d6; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+    .pipe-cold { fill: none; stroke: #9fd3f0; stroke-width: 8.5; stroke-linecap: round; stroke-linejoin: round; }
+    .pipe-hot { fill: none; stroke: #ef8b3c; stroke-width: 8.5; stroke-linecap: round; stroke-linejoin: round; }
+    .sensor-txt { font-family: 'Roboto Condensed', Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #f8fafc; text-anchor: middle; dominant-baseline: central; }
+    .legend-txt { font-family: 'Roboto Condensed', Arial, sans-serif; font-size: 20px; font-weight: 400; fill: #e2e8f0; dominant-baseline: central; }
+    .type-txt { font-family: 'Roboto Condensed', Arial, sans-serif; font-size: 16px; font-weight: 600; fill: #94a3b8; text-anchor: middle; dominant-baseline: central; letter-spacing: 0.2px; }
+    .flow-supply { fill: none; stroke: #fecaca; stroke-width: 4; stroke-dasharray: 14 26; stroke-linecap: round; stroke-linejoin: round; animation: pipeFlow 1.2s linear infinite; }
+    .flow-return { fill: none; stroke: #e0f2fe; stroke-width: 4; stroke-dasharray: 14 26; stroke-linecap: round; stroke-linejoin: round; animation: pipeFlow 1.2s linear infinite; }
+    .flow-gas { fill: none; stroke: #fef08a; stroke-width: 4; stroke-dasharray: 12 22; stroke-linecap: round; stroke-linejoin: round; animation: pipeFlow 1.1s linear infinite; }
+    .flow-coil { fill: none; stroke: #fef08a; stroke-width: 4; stroke-dasharray: 12 24; stroke-linecap: round; stroke-linejoin: round; animation: pipeFlow 1.2s linear infinite; }
+    .flow-ufh { fill: none; stroke: #ffffff; stroke-opacity: 0.72; stroke-width: 3.5; stroke-dasharray: 14 28; stroke-linecap: round; stroke-linejoin: round; animation: pipeFlow 1.4s linear infinite; }
+    @keyframes pipeFlow { from { stroke-dashoffset: 40; } to { stroke-dashoffset: 0; } }
+    .ebus-pulse { fill: none; stroke: #86efac; stroke-width: 3; stroke-dasharray: 6 54; stroke-linecap: round; stroke-linejoin: round; animation: ebusRun 2.8s linear infinite; }
+    @keyframes ebusRun { from { stroke-dashoffset: 60; } to { stroke-dashoffset: 0; } }
+    .fan-spin { animation: spinFan 1.1s linear infinite; }
+    @keyframes spinFan { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .ref-flow-fwd { animation: refFwd 0.9s linear infinite; }
+    .ref-flow-rev { animation: refRev 0.9s linear infinite; }
+    @keyframes refFwd { from { stroke-dashoffset: 20; } to { stroke-dashoffset: 0; } }
+    @keyframes refRev { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 20; } }
+    .air-arrow-1 { animation: airDrift 1.4s ease-in-out infinite; }
+    .air-arrow-2 { animation: airDrift 1.4s ease-in-out 0.35s infinite; }
+    @keyframes airDrift {
+      0%, 100% { transform: translateX(0px); opacity: 0.45; }
+      50% { transform: translateX(-8px); opacity: 1; }
+    }
+    .pump-pulse { animation: pumpBeat 1.2s ease-in-out infinite; }
+    @keyframes pumpBeat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+    .pump-glow { animation: glowPulse 1.2s ease-in-out infinite; }
+    @keyframes glowPulse {
+      0%, 100% { opacity: 0.25; }
+      50% { opacity: 0.65; }
+    }
+  ]]></style>
+
+  <!-- Reinschwarzer Hintergrund (#000000) -->
+  <rect x="0" y="0" width="1600" height="1200" fill="#000000" />
+
+  <!-- ================================================================== -->
+  <!-- 1. ARCHITEKTUR: STANDFLÄCHE (y=860) & SCHRAFFIERTE HAUSWAND        -->
+  <!-- ================================================================== -->
+  <g id="architecture">
+    <!-- Kleines Grasbüschel links außen -->
+    <path d="M 22 860 L 27 844 L 33 860 M 31 860 L 38 839 L 45 860 M 42 860 L 49 846 L 55 860" fill="none" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+    <!-- Außenfundament -->
+    <rect x="18" y="860" width="327" height="11" rx="2" fill="#64748b" />
+    <!-- Innenboden-Standlinie -->
+    <line x1="375" y1="860" x2="1576" y2="860" stroke="#334155" stroke-width="2" />
+    <!-- Senkrechte schraffierte Hauswand (x=345..375, y=30..960) -->
+    <rect x="345" y="30" width="30" height="930" fill="url(#wallHatch)" stroke="#94a3b8" stroke-width="2" />
+  </g>
+
+  <!-- ================================================================== -->
+  <!-- 2. eBUS-DATENLEITUNG (Grün #5ec27a, dünn, gepunktet)               -->
+  <!-- ================================================================== -->
+  <g id="ebus-network">
+    <path class="pipe-ebus" d="M 580 108 L 468 108 L 468 335" />
+    <path class="pipe-ebus" d="M 420 568 L 325 568 L 325 662 L 290 662" />
+    <path class="pipe-ebus" d="M 688 108 L 815 108" />
+    <path class="pipe-ebus" d="M 855 134 L 855 198 L 505 198 L 505 335" />
+    <path class="pipe-ebus" d="M 895 108 L 1225 108 L 1225 178" />
+    <path class="pipe-ebus" d="M 1225 244 L 1225 290 L 1192 290 L 1192 335" />
+    <path class="pipe-ebus" d="M 1225 108 L 1315 108 L 1315 658" />
+    <path class="ebus-pulse" d="M 580 108 L 895 108 L 1225 108 L 1225 290 L 1192 290 L 1192 335" />
+  </g>
+
+  <!-- ================================================================== -->
+  <!-- 3. REGELUNG OBEN (sensoCOMFORT, VR 71, VR 32)                      -->
+  <!-- ================================================================== -->
+  <g id="top-controls">
+    <!-- Systemregler sensoCOMFORT VRC 720/3 -->
+    <rect x="580" y="65" width="108" height="86" rx="8" fill="url(#cabinetGrad)" stroke="#cbd5e1" stroke-width="2" />
+    <rect x="592" y="76" width="84" height="40" rx="4" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+    <circle cx="634" cy="133" r="11" fill="#e2e8f0" stroke="#334155" stroke-width="2.5" />
+    <circle cx="634" cy="133" r="5" fill="#0f172a" />
+
+    <!-- Erweiterungsmodul VR 71 -->
+    <rect x="815" y="78" width="80" height="56" rx="6" fill="url(#cabinetGrad)" stroke="#cbd5e1" stroke-width="2" />
+    <rect x="827" y="134" width="10" height="7" rx="1" fill="#94a3b8" />
+    <rect x="873" y="134" width="10" height="7" rx="1" fill="#94a3b8" />
+    <circle cx="827" cy="90" r="2.5" fill="#5ec27a" />
+
+    <!-- Buskoppler VR 32 -->
+    <rect x="1197" y="178" width="56" height="66" rx="6" fill="url(#cabinetGrad)" stroke="#cbd5e1" stroke-width="2" />
+    <circle cx="1209" cy="190" r="2.5" fill="#5ec27a" />
+  </g>
+
+  <!-- ================================================================== -->
+  <!-- 4. KÄLTEMITTELLEITUNGEN (Violett #a06ad6, gestrichelt)             -->
+  <!-- ================================================================== -->
+  <g id="refrigerant-pipes">
+    <path class="pipe-ref ref-flow-fwd" d="M 290 706 L 392 706 L 392 590 L 420 590" />
+    <path class="pipe-ref ref-flow-rev" d="M 290 728 L 404 728 L 404 612 L 420 612" />
+  </g>
+
+  <!-- ================================================================== -->
+  <!-- 5. ROHRLEITUNGEN (HEIZWASSER, SPEICHERLADUNG, GAS, TRINKWASSER)    -->
+  <!-- ================================================================== -->
+  <g id="piping-layer">
+    <!-- A) GASLEITUNG (Gelb #f2c14e, von unten in den ecoVIT) -->
+    <path class="pipe-gas" d="M 1242 955 L 1150 955 L 1150 860" />
+    
+
+    <!-- B) HEIZUNGSVORLAUF (Rot #ee2b2b) -->
+    <!-- WP -> Pufferspeicher -> gemeinsamer Systemvorlauf -> R1 -> Mischer -->
+    <path class="pipe-supply" d="M 550 515 L 574 515 L 574 415 L 647.5 415 L 647.5 455" />
+    <path class="pipe-supply" d="M 695 505 L 722 505 L 722 890 L 1252 890 L 1252 680 L 1293 680" />
+    <path class="flow-supply" d="M 550 515 L 574 515 L 574 415 L 647.5 415 L 647.5 455" />
+             <path class="flow-supply" d="M 695 505 L 722 505 L 722 890 L 1252 890 L 1252 680 L 1293 680" />
+
+    <!-- ecoVIT -> gemeinsamer Systemvorlauf (T-Stück bei 1252,680) -> R1 -> Mischer -->
+    <path class="pipe-supply" d="M 1220 680 L 1293 680" />
+    <circle cx="1252" cy="680" r="6" fill="#ee2b2b" />
+    
+
+    <!-- Nach Mischer -> R2 -> Heizkörper & Fußbodenheizung -->
+    <path class="pipe-supply" d="M 1337 680 L 1388 680 L 1388 600 L 1412 600" />
+    <path class="pipe-supply" d="M 1388 680 L 1388 755 L 1405 755" />
+    <path class="flow-supply" d="M 1337 680 L 1388 680 L 1388 600 L 1412 600" />
+           <path class="flow-supply" d="M 1388 680 L 1388 755 L 1405 755" />
+
+    <!-- C) WARMWASSER-LADEVORLAUF (Rot #ee2b2b) VON WP UND ecoVIT ZUR ROHRWENDEL -->
+    <!-- WP 3-Wege-Ventil -> 3-Wege-Umschaltventil (995,585) -> Rohrwendel (915,585) -->
+    <path class="pipe-supply" d="M 550 545 L 570 545 L 570 328 L 995 328 L 995 585 L 915 585" />
+    <!-- ecoVIT Ladeabzweig -> 3-Wege-Umschaltventil (995,585) -> Rohrwendel (915,585) -->
+    <path class="pipe-supply" d="M 1080 585 L 915 585" />
+    
+    
+
+    <!-- D) HEIZUNGSRÜCKLAUF (Blau #5aa8d6) -->
+    <!-- Heizkörper & Fußbodenheizung -> Rücklauf-Sammler -->
+    <path class="pipe-return" d="M 1550 676 L 1568 676 L 1568 918 L 1315 918" />
+    <path class="pipe-return" d="M 1542 858 L 1568 858" />
+    <!-- Bypass zum 3-Wege-Mischer -->
+    <path class="pipe-return" d="M 1315 918 L 1315 702" />
+    <path class="flow-return" d="M 1550 676 L 1568 676 L 1568 918 L 1315 918" />
+           <path class="flow-return" d="M 1542 858 L 1568 858" />
+           <path class="flow-return" d="M 1315 918 L 1315 702" />
+
+    <!-- Rücklauf in den ecoVIT -->
+    <path class="pipe-return" d="M 1315 918 L 1280 918 L 1280 740 L 1220 740" />
+    
+
+    <!-- Rücklauf zu Pufferspeicher & Hydraulikstation -->
+    <path class="pipe-return" d="M 1315 918 L 505 918 L 505 655" />
+    <path class="pipe-return" d="M 647.5 845 L 647.5 918" />
+    <path class="flow-return" d="M 1315 918 L 505 918 L 505 655" />
+             <path class="flow-return" d="M 647.5 918 L 647.5 845" />
+
+    <!-- Rohrwendel-Rücklauf vom Warmwasserspeicher (915,755) zum Haupt-Rücklauf (955,918) -->
+    <path class="pipe-return" d="M 915 755 L 955 755 L 955 918" />
+    <circle cx="955" cy="918" r="6" fill="#5aa8d6" />
+    
+    
+
+    <!-- E) TRINKWASSER KALT (Hellblau #9fd3f0) – IMMER 100 % STATISCH -->
+    <!-- Verlängerter Hausanschluss vom Wasserversorger links durch die Hauswand -->
+    <!-- Steigleitung bei x=1046 sauber rechts am 3-Wege-Umschaltventil (x=995) vorbeigeführt -->
+    <path class="pipe-cold" d="M 55 955 L 1046 955 L 1046 268 L 965 268 L 965 294" />
+    <!-- Statische Zulaufpfeile vom Wasserversorger (links -> rechts) -->
+    <polygon points="215,955 196,945 196,965" fill="#9fd3f0" />
+    <polygon points="485,955 466,945 466,965" fill="#9fd3f0" />
+    <polygon points="685,955 666,945 666,965" fill="#9fd3f0" />
+    <!-- T-Stück unter dem Warmwasserspeicher: Kaltwasser-Zulauf von unten -->
+    <path class="pipe-cold" d="M 835 955 L 835 845" />
+    <circle cx="835" cy="955" r="6" fill="#9fd3f0" />
+    <polygon points="835,841 825,859 845,859" fill="#9fd3f0" />
+
+    <!-- F) TRINKWARMWASSER (Orange #ef8b3c) & ZAPFHÄHNE OBEN – IMMER 100 % STATISCH -->
+    <path class="pipe-hot" d="M 835 355 L 835 268 L 895 268 L 895 294" />
+
+    <!-- Linker Zapfhahn: Trinkwarmwasser (#ef8b3c) -->
+    <g id="faucet-hot" transform="translate(895, 296)">
+      <path d="M -5 0 L 16 0 Q 25 0 25 11 L 25 17" fill="none" stroke="#e2e8f0" stroke-width="7" stroke-linecap="round" />
+      <rect x="-9" y="-6" width="10" height="12" rx="2" fill="#cbd5e1" />
+      <line x1="6" y1="-10" x2="6" y2="-2" stroke="#e2e8f0" stroke-width="3.5" stroke-linecap="round" />
+      <line x1="-2" y1="-10" x2="14" y2="-10" stroke="#ef8b3c" stroke-width="4" stroke-linecap="round" />
+    </g>
+
+    <!-- Rechter Zapfhahn: Trinkwasser kalt (#9fd3f0) direkt daneben -->
+    <g id="faucet-cold" transform="translate(965, 296)">
+      <path d="M -5 0 L 16 0 Q 25 0 25 11 L 25 17" fill="none" stroke="#e2e8f0" stroke-width="7" stroke-linecap="round" />
+      <rect x="-9" y="-6" width="10" height="12" rx="2" fill="#cbd5e1" />
+      <line x1="6" y1="-10" x2="6" y2="-2" stroke="#e2e8f0" stroke-width="3.5" stroke-linecap="round" />
+      <line x1="-2" y1="-10" x2="14" y2="-10" stroke="#9fd3f0" stroke-width="4" stroke-linecap="round" />
+    </g>
+  </g>
+
+  <!-- ================================================================== -->
+  <!-- 6. GERÄTE VON LINKS NACH RECHTS (ALLE BODENGERÄTE AUF y=860)       -->
+  <!-- ================================================================== -->
+
+  <!-- 6.1 AUSSENEINHEIT aroTHERM Split (x=65..290) -->
+  <g id="device-outdoor-unit">
+    <g class="air-arrow-1">
+             <path d="M 56 704 Q 36 697 18 702" fill="none" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" />
+             <polygon points="10,704 25,693 24,712" fill="#38bdf8" />
+           </g>
+           <g class="air-arrow-2">
+             <path d="M 56 754 Q 36 747 18 752" fill="none" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" />
+             <polygon points="10,754 25,743 24,762" fill="#38bdf8" />
+           </g>
+
+    <!-- Zwei Betonfüße auf Standfläche y=860 -->
+    <polygon points="88,860 95,834 129,834 136,860" fill="#94a3b8" stroke="#cbd5e1" stroke-width="2" />
+    <polygon points="222,860 229,834 263,834 270,860" fill="#94a3b8" stroke="#cbd5e1" stroke-width="2" />
+    <rect x="102" y="828" width="20" height="6" fill="#64748b" />
+    <rect x="236" y="828" width="20" height="6" fill="#64748b" />
+
+    <!-- Hauptgehäuse -->
+    <rect x="65" y="625" width="225" height="205" rx="10" fill="url(#cabinetGrad)" stroke="#cbd5e1" stroke-width="2.5" />
+    <line x1="65" y1="640" x2="290" y2="640" stroke="#94a3b8" stroke-width="1.5" />
+
+    <!-- Vertikales Lamellengitter rechts -->
+    <g stroke="#64748b" stroke-width="2">
+      <rect x="262" y="649" width="19" height="166" rx="3" fill="#e2e8f0" stroke="#94a3b8" />
+      <line x1="265" y1="661" x2="278" y2="661" />
+      <line x1="265" y1="673" x2="278" y2="673" />
+      <line x1="265" y1="685" x2="278" y2="685" />
+      <line x1="265" y1="697" x2="278" y2="697" />
+      <line x1="265" y1="709" x2="278" y2="709" />
+      <line x1="265" y1="721" x2="278" y2="721" />
+      <line x1="265" y1="733" x2="278" y2="733" />
+      <line x1="265" y1="745" x2="278" y2="745" />
+      <line x1="265" y1="757" x2="278" y2="757" />
+      <line x1="265" y1="769" x2="278" y2="769" />
+      <line x1="265" y1="781" x2="278" y2="781" />
+      <line x1="265" y1="793" x2="278" y2="793" />
+      <line x1="265" y1="805" x2="278" y2="805" />
+    </g>
+
+    <!-- Dunkle Lüfteröffnung (Zentrum 162, 728) -->
+    <circle cx="162" cy="728" r="76" fill="#0d1117" stroke="#334155" stroke-width="4" />
+    <circle cx="162" cy="728" r="70" fill="#090c10" stroke="#1e293b" stroke-width="2" />
+
+    <!-- 3-Blatt Axiallüfter exakt zentriert auf (0, 0) -->
+    <g transform="translate(162, 728)">
+      <g class="fan-spin">
+        <path d="M 0 0 C -17 -13 -32 -42 -19 -60 C -5 -70 21 -60 22 -39 C 24 -22 11 -9 0 0 Z" fill="#334155" stroke="#64748b" stroke-width="1.5" />
+        <path d="M 0 0 C -17 -13 -32 -42 -19 -60 C -5 -70 21 -60 22 -39 C 24 -22 11 -9 0 0 Z" fill="#334155" stroke="#64748b" stroke-width="1.5" transform="rotate(120)" />
+        <path d="M 0 0 C -17 -13 -32 -42 -19 -60 C -5 -70 21 -60 22 -39 C 24 -22 11 -9 0 0 Z" fill="#334155" stroke="#64748b" stroke-width="1.5" transform="rotate(240)" />
+        <circle cx="0" cy="0" r="15" fill="#1e293b" stroke="#64748b" stroke-width="2" />
+        <circle cx="0" cy="0" r="5.5" fill="#475569" />
+      </g>
+      <!-- Schutzgitter -->
+      <circle cx="0" cy="0" r="61" fill="none" stroke="#1f2937" stroke-width="1.2" />
+      <circle cx="0" cy="0" r="45" fill="none" stroke="#1f2937" stroke-width="1.2" />
+      <circle cx="0" cy="0" r="29" fill="none" stroke="#1f2937" stroke-width="1.2" />
+      <line x1="-70" y1="0" x2="70" y2="0" stroke="#1f2937" stroke-width="1.2" />
+      <line x1="0" y1="-70" x2="0" y2="70" stroke="#1f2937" stroke-width="1.2" />
+    </g>
+  </g>
+
+  <!-- 6.2 HYDRAULIKSTATION VWL 77/5 IS (Wandschrank, x=420..550) -->
+  <g id="device-hydraulic-station">
+    <rect x="420" y="335" width="130" height="320" rx="8" fill="url(#cabinetGrad)" stroke="#cbd5e1" stroke-width="2.5" />
+
+    <!-- Plattenwärmetauscher -->
+    <rect x="436" y="385" width="42" height="164" rx="4" fill="#d4dbe4" stroke="#64748b" stroke-width="2" />
+    <g stroke="#94a3b8" stroke-width="1.5">
+      <line x1="445" y1="395" x2="445" y2="539" />
+      <line x1="453" y1="395" x2="453" y2="539" />
+      <line x1="461" y1="395" x2="461" y2="539" />
+      <line x1="469" y1="395" x2="469" y2="539" />
+    </g>
+
+    <!-- Interne Rohrverbindungen -->
+    <path d="M 478 415 L 516 415 L 516 435" fill="none" stroke="#1e293b" stroke-width="3.5" stroke-linejoin="round" />
+    <path d="M 516 475 L 516 528" fill="none" stroke="#1e293b" stroke-width="3.5" />
+
+    <!-- Umwälzpumpe (zentriert auf 0,0) -->
+    <g transform="translate(516, 455)">
+      <circle cx="0" cy="0" r="25" fill="#38bdf8" class="pump-glow" />
+      <g class="pump-pulse">
+        <circle cx="0" cy="0" r="20" fill="#ffffff" stroke="#0f172a" stroke-width="2.5" />
+        <polygon points="0,-15 -12,10 12,10" fill="#0f172a" />
+      </g>
+    </g>
+
+    <!-- 3-Wege-Umschaltventil Heizen / Warmwasser -->
+    <g transform="translate(516, 545)">
+      <polygon points="0,0 -14,-9 -14,9" fill="#ffffff" stroke="#0f172a" stroke-width="2" />
+      <polygon points="0,0 14,-9 14,9" fill="#0f172a" stroke="#0f172a" stroke-width="2" />
+      <polygon points="0,0 -9,-15 9,-15" fill="#ee2b2b" stroke="#0f172a" stroke-width="2" />
+      <circle cx="0" cy="0" r="3.5" fill="#0f172a" />
+    </g>
+
+    <!-- Untere Anschlussstutzen -->
+    <rect x="462" y="655" width="12" height="10" rx="1" fill="#ca8a04" />
+    <rect x="499" y="655" width="12" height="10" rx="1" fill="#ca8a04" />
+  </g>
+
+  <!-- 6.3 PUFFERSPEICHER (Mitte links, x=600..695, auf Bodenlinie y=860) -->
+  <g id="device-buffer-tank">
+    <rect x="618" y="842" width="10" height="18" fill="#64748b" />
+    <rect x="667" y="842" width="10" height="18" fill="#64748b" />
+    <path d="M 600 470 Q 600 455 647.5 455 Q 695 455 695 470 L 695 832 Q 695 847 647.5 847 Q 600 847 600 832 Z" fill="url(#cylinderGrad)" stroke="#cbd5e1" stroke-width="2.5" />
+    <line x1="601" y1="472" x2="694" y2="472" stroke="#94a3b8" stroke-width="1.5" />
+    <line x1="601" y1="830" x2="694" y2="830" stroke="#94a3b8" stroke-width="1.5" />
+  </g>
+
+  <!-- 6.4 WARMWASSERSPEICHER (Mitte, x=755..915, auf Bodenlinie y=860) -->
+  <g id="device-dhw-tank">
+    <rect x="780" y="842" width="12" height="18" fill="#64748b" />
+    <rect x="878" y="842" width="12" height="18" fill="#64748b" />
+    <path d="M 755 375 Q 755 355 835 355 Q 915 355 915 375 L 915 830 Q 915 850 835 850 Q 755 850 755 830 Z" fill="url(#cylinderGrad)" stroke="#cbd5e1" stroke-width="2.5" />
+    <line x1="756" y1="378" x2="914" y2="378" stroke="#94a3b8" stroke-width="1.5" />
+    <line x1="756" y1="827" x2="914" y2="827" stroke="#94a3b8" stroke-width="1.5" />
+
+    <!-- Innenliegende Rohrwendel (Wärmetauscher für WP UND ecoVIT) -->
+    <path d="M 915 585 L 792 585 C 776 585 776 619 792 619 L 878 619 C 894 619 894 653 878 653 L 792 653 C 776 653 776 687 792 687 L 878 687 C 894 687 894 721 878 721 L 792 721 C 776 721 776 755 792 755 L 915 755" fill="none" stroke="#9a3412" stroke-width="13.5" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M 915 585 L 792 585 C 776 585 776 619 792 619 L 878 619 C 894 619 894 653 878 653 L 792 653 C 776 653 776 687 792 687 L 878 687 C 894 687 894 721 878 721 L 792 721 C 776 721 776 755 792 755 L 915 755" fill="none" stroke="#ef8b3c" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" />
+    
+  </g>
+
+  <!-- 6.4b 3-WEGE-UMSCHALTVENTIL VOR WARMWASSER-ROHRWENDEL (995, 585) -->
+  <!-- Trennt WP-Ladevorlauf (oben) und ecoVIT-Ladevorlauf (rechts) vor Eintritt in die Rohrwendel (links) -->
+  <g id="device-dhw-diverter" transform="translate(995, 585)">
+    <!-- Kleiner Stellmotor-Kopf unten am Ventil -->
+    <line x1="0" y1="18" x2="0" y2="27" stroke="#94a3b8" stroke-width="3" />
+    <rect x="-11" y="26" width="22" height="14" rx="3" fill="#e2e8f0" stroke="#475569" stroke-width="1.8" />
+    <circle cx="0" cy="33" r="2.8" fill="#64748b" />
+
+    <!-- Ventilgehäuse -->
+    <circle cx="0" cy="0" r="21" fill="#000000" stroke="#475569" stroke-width="2" />
+    <!-- Linker Port (Abgang zur Rohrwendel) -->
+    <polygon points="0,0 -16,-10 -16,10" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.5" />
+    <!-- Oberer Port (Zulauf Wärmepumpe) -->
+    <polygon points="0,0 -10,-16 10,-16" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.5" />
+    <!-- Rechter Port (Zulauf ecoVIT-Gaskessel) -->
+    <polygon points="0,0 16,-10 16,10" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.5" />
+    <circle cx="0" cy="0" r="3.6" fill="#0f172a" />
+  </g>
+
+  <!-- 6.5 GAS-BRENNWERTKESSEL ecoVIT (Bodenstehender Standkessel, x=1080..1220) -->
+  <g id="device-gas-boiler">
+    <!-- Abgasrohr gerade nach oben -->
+    <rect x="1132" y="0" width="36" height="335" fill="url(#flueGrad)" stroke="#94a3b8" stroke-width="2" />
+    <rect x="1124" y="325" width="52" height="15" rx="3" fill="#94a3b8" stroke="#cbd5e1" stroke-width="2" />
+    
+
+    <!-- Hoher bodenstehender Standkessel (auf Bodenlinie y=860) -->
+    <rect x="1080" y="335" width="140" height="525" rx="8" fill="url(#cabinetGrad)" stroke="#cbd5e1" stroke-width="2.5" />
+    <!-- Bedienblende oben -->
+    <rect x="1096" y="357" width="108" height="26" rx="4" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+    <circle cx="1111" cy="370" r="4" fill="#64748b" />
+    <line x1="1125" y1="370" x2="1188" y2="370" stroke="#475569" stroke-width="3" stroke-linecap="round" />
+
+    <!-- Sichtfeld für die Brennerflamme unten (74 x 78 px) -->
+    <rect x="1113" y="746" width="74" height="78" rx="8" fill="#101418" stroke="#64748b" stroke-width="2.5" />
+    <g transform="translate(1150, 802)" opacity="0.35">
+             <path d="M 0 -36 C 12 -23 16 -10 12 0 C 8 7 -8 7 -12 0 C -16 -10 -10 -22 -4 -28 C -4 -22 0 -19 2 -23 C 3 -27 1 -31 0 -36 Z" fill="#64748b" />
+           </g>
+
+    <!-- Sockelleiste am Boden -->
+    <rect x="1084" y="850" width="132" height="10" rx="2" fill="#94a3b8" />
+  </g>
+
+  <!-- 6.6 MISCHER (3-Wege-Mischventil bei 1315, 680) -->
+  <g id="device-mixer" transform="translate(1315, 680)">
+    <circle cx="0" cy="0" r="22" fill="#000000" stroke="#475569" stroke-width="2" />
+    <polygon points="0,0 -17,-11 -17,11" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5" />
+    <polygon points="0,0 17,-11 17,11" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5" />
+    <polygon points="0,0 -11,17 11,17" fill="#5aa8d6" stroke="#0f172a" stroke-width="1.5" />
+    <circle cx="0" cy="0" r="3.8" fill="#0f172a" />
+  </g>
+
+  <!-- 6.7 WÄRMEABGABE RECHTS (Heizkörper & Fußbodenheizung) -->
+  <g id="device-radiator">
+    <rect x="1412" y="580" width="138" height="112" rx="6" fill="url(#cabinetGrad)" stroke="#cbd5e1" stroke-width="2.5" />
+    <g stroke="#64748b" stroke-width="3" stroke-linecap="round">
+      <line x1="1427" y1="592" x2="1427" y2="680" />
+      <line x1="1441" y1="592" x2="1441" y2="680" />
+      <line x1="1455" y1="592" x2="1455" y2="680" />
+      <line x1="1469" y1="592" x2="1469" y2="680" />
+      <line x1="1483" y1="592" x2="1483" y2="680" />
+      <line x1="1497" y1="592" x2="1497" y2="680" />
+      <line x1="1511" y1="592" x2="1511" y2="680" />
+      <line x1="1525" y1="592" x2="1525" y2="680" />
+      <line x1="1539" y1="592" x2="1539" y2="680" />
+    </g>
+  </g>
+
+  <g id="device-ufh">
+    <path d="M 1405 755 L 1534 755 C 1548 755 1548 781 1534 781 L 1413 781 C 1399 781 1399 807 1413 807 L 1534 807 C 1548 807 1548 833 1534 833 L 1413 833 C 1399 833 1399 858 1413 858 L 1542 858" fill="none" stroke="url(#ufhGrad)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
+    <path class="flow-ufh" d="M 1405 755 L 1534 755 C 1548 755 1548 781 1534 781 L 1413 781 C 1399 781 1399 807 1413 807 L 1534 807 C 1548 807 1548 833 1534 833 L 1413 833 C 1399 833 1399 858 1413 858 L 1542 858" />
+  </g>
+
+  <!-- ================================================================== -->
+  <!-- 7. GENAU DREI TEMPERATURFÜHLER (R1, R2, R9)                        -->
+  <!-- ================================================================== -->
+  <!-- R1 = S1: Gemeinsamer Systemvorlauf (WP + ecoVIT) vor dem Mischer -->
+  <g id="sensor-r1">
+    <circle cx="1272" cy="680" r="7" fill="#ffffff" stroke="#0f172a" stroke-width="2.5" />
+    <line x1="1272" y1="673" x2="1272" y2="640" stroke="#cbd5e1" stroke-width="2" />
+    <circle cx="1272" cy="622" r="18" fill="#0f172a" stroke="#e2e8f0" stroke-width="2" />
+    <text x="1272" y="622" class="sensor-txt">R1</text>
+  </g>
+
+  <!-- R2 = S2: Heizkreisvorlauf direkt hinter dem Mischer (genau einmal) -->
+  <g id="sensor-r2">
+    <circle cx="1362" cy="680" r="7" fill="#ffffff" stroke="#0f172a" stroke-width="2.5" />
+    <line x1="1362" y1="673" x2="1362" y2="640" stroke="#cbd5e1" stroke-width="2" />
+    <circle cx="1362" cy="622" r="18" fill="#0f172a" stroke="#e2e8f0" stroke-width="2" />
+    <text x="1362" y="622" class="sensor-txt">R2</text>
+  </g>
+
+  <!-- R9 = S9: Warmwasserspeicher auf halber Höhe (pulsiert bei Speicherladung) -->
+  <g id="sensor-r9">
+    <circle cx="915" cy="505" r="7" fill="#ffffff" stroke="#0f172a" stroke-width="2.5" />
+    <line x1="922" y1="505" x2="936" y2="505" stroke="#cbd5e1" stroke-width="2" />
+    <g transform="translate(954, 505)">
+      
+      <circle cx="0" cy="0" r="18" fill="#0f172a" stroke="#e2e8f0" stroke-width="2" />
+      <text x="0" y="0" class="sensor-txt">R9</text>
+    </g>
+  </g>
+
+  <!-- ================================================================== -->
+  <!-- 8. FÜNF LEERE PLATZHALTERFELDER FÜR vis-2 GERÄTENAMEN (y=1010)     -->
+  <!-- ================================================================== -->
+  <g id="vis2-label-placeholders" fill="#000000" stroke="#666666" stroke-width="2">
+    <rect x="55" y="1010" width="260" height="62" rx="10" />
+    <rect x="365" y="1010" width="240" height="62" rx="10" />
+    <rect x="655" y="1010" width="270" height="62" rx="10" />
+    <rect x="975" y="1010" width="265" height="62" rx="10" />
+    <rect x="1290" y="1010" width="255" height="62" rx="10" />
+  </g>
+
+  <!-- ================================================================== -->
+  <!-- 8b. VAILLANT-TYPBEZEICHNUNGEN (27.11.2026)                         -->
+  <!-- ================================================================== -->
+  <g id="device-type-labels">
+    <text x="185" y="995" class="type-txt">aroTHERM Split VWL 75/5 AS S2</text>
+    <text x="485" y="995" class="type-txt">VWL 77/5 IS</text>
+    <text x="790" y="995" class="type-txt">uniSTOR plus VIH R 200/6 B</text>
+    <text x="1107" y="995" class="type-txt">ecoVIT exclusiv VKK 226/4 E</text>
+    <text x="1417" y="995" class="type-txt">Rohrgruppe 3-Wege-Mischer R1</text>
+  </g>
+
+
+  <!-- ================================================================== -->
+  <!-- 9. EINZEILIGE FARBLEGENDE UNTEN (y=1138)                           -->
+  <!-- ================================================================== -->
+  <g id="legend" transform="translate(0, 1138)">
+    <line x1="60" y1="0" x2="116" y2="0" stroke="#ee2b2b" stroke-width="8" stroke-linecap="round" />
+    <text x="128" y="0" class="legend-txt">Vorlauf</text>
+
+    <line x1="226" y1="0" x2="282" y2="0" stroke="#5aa8d6" stroke-width="8" stroke-linecap="round" />
+    <text x="294" y="0" class="legend-txt">Rücklauf</text>
+
+    <line x1="406" y1="0" x2="466" y2="0" stroke="#a06ad6" stroke-width="6" stroke-dasharray="12 8" stroke-linecap="round" />
+    <text x="478" y="0" class="legend-txt">Kältemittel</text>
+
+    <line x1="612" y1="0" x2="668" y2="0" stroke="#f2c14e" stroke-width="8" stroke-linecap="round" />
+    <text x="680" y="0" class="legend-txt">Gas</text>
+
+    <line x1="756" y1="0" x2="812" y2="0" stroke="#9fd3f0" stroke-width="8" stroke-linecap="round" />
+    <text x="824" y="0" class="legend-txt">Trinkwasser kalt</text>
+
+    <line x1="1012" y1="0" x2="1068" y2="0" stroke="#ef8b3c" stroke-width="8" stroke-linecap="round" />
+    <text x="1080" y="0" class="legend-txt">Trinkwarmwasser</text>
+
+    <line x1="1284" y1="0" x2="1346" y2="0" stroke="#5ec27a" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round" />
+    <text x="1358" y="0" class="legend-txt">eBus</text>
+  </g>
+</svg>
