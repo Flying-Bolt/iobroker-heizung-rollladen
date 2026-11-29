@@ -166,16 +166,50 @@ def tiles():
                '<div style="position:absolute;left:20px;top:12px;%s">SCHLOSS</div>%s</div>' % (FONT, LABEL, sch))
     return out
 
+SCROLL = ("overflow-y:auto;overflow-x:hidden;padding-right:10px;"
+          "scrollbar-width:thin;scrollbar-color:#3a444d transparent;-webkit-overflow-scrolling:touch;")
+# 23.11.2026 (Besitzer: "mach das mal so das man bei den letzten aktion im View scrollen kann"):
+# Das Skript legt jetzt ALLE Protokollzeilen ins HTML (40 Fahrten, 30 Bedienungen vor Ort) --
+# vorher waren es 6 bzw. 8, da haette Scrollen nichts gebracht. Sichtbar bleibt dasselbe
+# Fenster wie bisher, der Rest ist mit dem Mausrad erreichbar. Die Flaeche braucht dafuer
+# eine FESTE Hoehe (Panelhoehe minus 38 px Kopf minus 14 px Luft), sonst waechst sie ueber
+# das Widget hinaus und ist nicht erreichbar -- genau die Falle aus Kapitel 12.16.
+
 def protokoll():
-    return ('<div style="position:relative;width:1540px;height:170px;font-family:%s;color:#cfd6dc;box-sizing:border-box;background:linear-gradient(160deg,#1b2127,#12161a);border:1px solid #2b333b;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,0.4);">'
-            '<div style="position:absolute;left:22px;top:14px;%s">LETZTE AKTIONEN</div><div style="position:absolute;left:22px;top:38px;width:1500px;">%s</div></div>'
-            % (FONT, LABEL, B(P + "Allgemein.Protokoll_HTML")))
+    return ('<div style="position:relative;width:1540px;height:180px;font-family:%s;color:#cfd6dc;box-sizing:border-box;background:linear-gradient(160deg,#1b2127,#12161a);border:1px solid #2b333b;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,0.4);">'
+            '<div style="position:absolute;left:22px;top:14px;%s">LETZTE AKTIONEN<span style="color:#6d7780;letter-spacing:0;"> &nbsp;die letzten 40 \u2014 zum Blättern mit dem Mausrad scrollen</span></div>'
+            '<div style="position:absolute;left:22px;top:38px;width:1500px;height:128px;%s">%s</div></div>'
+            % (FONT, LABEL, SCROLL, B(P + "Allgemein.Protokoll_HTML")))
+
+def handprotokoll():
+    # 23.11.2026 (Auftrag Besitzer): zeigt, was jemand VOR ORT an den Rollladen getan hat -- getrennt von
+    # "LETZTE AKTIONEN", wo die eigenen Befehle stehen. Erkannt wird das an der Position, nicht an der
+    # Taste: die Tasten am Aktor sind nur mit dem eigenen Fahrkanal verknuepft und melden der Zentrale
+    # nichts (in 57 Tagen CCU-Laufzeit kein einziges Tastenereignis). Sichtbar sind 8 Zeilen a 23 px
+    # ab top 38 (bis 222, Panel 240 hoch), die weiteren 22 Eintraege sind scrollbar.
+    # Die Knoepfe NACHFAHREN schalten Allgemein.Nachfahren ueber Alle_Befehl (mit Schloss-Pruefung
+    # im Skript, wie alle anderen Befehle auch) -- AUS, wenn das Nachfahren jemandem im Haus in die
+    # Quere kommt. Knoepfe 24 px hoch ab top 8: sie enden bei 32 und damit UEBER der Textflaeche.
+    G = P + "Allgemein."
+    nf = G + "Nachfahren"
+    ja = B(V("n", nf), "n&&'rgba(90,180,120,0.42)'||'rgba(255,255,255,0.08)'")
+    nein = B(V("n", nf), "n&&'rgba(255,255,255,0.08)'||'rgba(130,140,150,0.3)'")
+    return ('<div style="position:relative;width:1540px;height:240px;font-family:%s;color:#cfd6dc;box-sizing:border-box;background:linear-gradient(160deg,#241f1a,#15120f);border:1px solid #4a3a28;border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,0.4);">'
+            '<div style="position:absolute;left:22px;top:14px;%s">BEDIENUNG VOR ORT<span style="color:#f2a93b;letter-spacing:0;"> &nbsp;%s insgesamt</span></div>'
+            '<div style="position:absolute;left:300px;top:14px;font-size:12px;color:#6d7780;letter-spacing:0.2px;">erkannt an der Position, nicht an der Taste \u2014 ein Tastendruck am Aktor erreicht die Zentrale nicht</div>'
+            '<div style="position:absolute;left:1000px;top:8px;width:330px;height:24px;line-height:24px;text-align:right;font-size:13px;color:#9aa5ad;white-space:nowrap;">unvollständige Fahrt automatisch nachfahren</div>'
+            '%s%s'
+            '<div style="position:absolute;left:22px;top:38px;width:1500px;height:188px;%s">%s</div></div>'
+            % (FONT, LABEL, B(V("h", G + "Hand_Anzahl"), "h"),
+               btn(1340, 8, 64, "AN", G + "Alle_Befehl", "nachfahren_an", ja, 13, 24),
+               btn(1410, 8, 64, "AUS", G + "Alle_Befehl", "nachfahren_aus", nein, 13, 24),
+               SCROLL, B(G + "Hand_HTML")))
 
 def footer():
-    return ('<div style="position:relative;width:1540px;height:56px;font-family:%s;font-size:13px;color:#7f8b95;">'
-            '<span style="position:absolute;left:0;top:4px;">Rollläden mit Kennzeichen LIVE fahren den echten Aktor, die mit DUMMY werden simuliert (30 s von zu bis offen). Aktoren trägt man im Skript Schwiegereltern_Rollladen in der Tabelle AKTOR ein, neue Räume in raeume.json. '
+    return ('<div style="position:relative;width:1540px;height:150px;font-family:%s;font-size:13px;color:#7f8b95;">'
+            '<span style="position:absolute;left:0;top:4px;width:1540px;display:block;">Rollläden mit Kennzeichen LIVE fahren den echten Aktor, die mit DUMMY werden simuliert (30 s von zu bis offen). Aktoren trägt man im Skript Schwiegereltern_Rollladen in der Tabelle AKTOR ein, neue Räume in raeume.json. '
             'Der Zeitplan läuft auf ioBroker-Rechner: bei Ausfall zur Schaltzeit wird bis 60 Minuten später nachgeholt. '
-            'Steht „Sonnenuntergang“ auf AN, rechnet das Skript die Runter-Zeit jeden Tag neu (heute dunkel um 16:45, im Juni erst um 21:30); die Knöpfe −30/−5/+5/+30 verschieben dann den Abstand zum Sonnenuntergang. Ebenso „Sonnenaufgang“ für das Hochfahren (09.11.2026) – dort halten die Grenzen „nicht vor“ und „nicht nach“ die Zeit im Rahmen, weil die Sonne Ende Juni um 05:15 und Ende Dezember erst um 08:15 aufgeht.</span></div>' % FONT)
+            'Steht „Sonnenuntergang“ auf AN, rechnet das Skript die Runter-Zeit jeden Tag neu (heute dunkel um 16:45, im Juni erst um 21:30); die Knöpfe −30/−5/+5/+30 verschieben dann den Abstand zum Sonnenuntergang. Ebenso „Sonnenaufgang“ für das Hochfahren (09.11.2026) – dort halten die Grenzen „nicht vor“ und „nicht nach“ die Zeit im Rahmen, weil die Sonne Ende Juni um 05:15 und Ende Dezember erst um 08:15 aufgeht. Das Feld „Bedienung vor Ort“ (23.11.2026) meldet zwei Dinge: dass sich ein Rollladen bewegt hat, ohne dass der Zeitplan etwas gesendet hat, und dass eine eigene Fahrt abseits ihres Ziels endete – dann wurde sie unterwegs gestoppt. Die Tasten am Aktor selbst lassen sich nicht auslesen: sie sind nur mit dem eigenen Fahrkanal verknüpft und melden der Zentrale nichts. Endet eine Fahrt abseits ihres Ziels, fährt das Skript einmal nach, sofern „unvollständige Fahrt automatisch nachfahren“ auf AN steht – das zählt nur einen Versuch je Fahrt, damit es sich nicht mit jemandem im Haus überkreuzt, der den Rollladen absichtlich angehalten hat. In beiden Protokollfeldern kann man mit dem Mausrad blättern (40 Fahrten, 30 Bedienungen vor Ort).</span></div>' % FONT)
 
 def widget(html, left, top, width, height):
     return {"tpl": "tplHtml",
@@ -198,7 +232,8 @@ if __name__ == "__main__":
         add(teil_bedienung(r), X[i % 3], yy, 500, 272)
         add(teil_zeitplan(r), X[i % 3], yy + 272, 500, 420)
     y = 252 + (ZEILEN - 1) * ZH + 272 + 420 + 28
-    add(protokoll(), 30, y, 1540, 170); y += 170 + 16
-    add(footer(), 30, y, 1540, 56)
-    json.dump({"widgets": widgets, "sizey": y + 56 + 30}, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
-    print("Rollladen (Schwiegereltern):", len(widgets), "Widgets, sizey", y + 86)
+    add(protokoll(), 30, y, 1540, 180); y += 180 + 16
+    add(handprotokoll(), 30, y, 1540, 240); y += 240 + 16
+    add(footer(), 30, y, 1540, 150)      # 23.11.2026: 116 -> 150, der Text um Nachfahren/Scrollen braucht eine Zeile mehr
+    json.dump({"widgets": widgets, "sizey": y + 150 + 30}, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    print("Rollladen (Schwiegereltern):", len(widgets), "Widgets, sizey", y + 150 + 30)

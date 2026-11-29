@@ -39,7 +39,7 @@ const ROOMS = [
 const AKTOR = {
     // 'Wohnzimmer': { adr: '00AB0000000001:4' },
     'Wohnzimmer': { adr: '00AB0000000002:4' },      // HmIP-BROLL-2, Wohnzimmerfenster (angelernt 03.10.2026; Funk schwach, -94 dBm)
-    'Terrasse': { adr: '00AB0000000003:4' },      // HmIP-BROLL-2, Terrassentuer Wohnzimmer (angelernt 03.10.2026; Funk schwach, -95 dBm)
+    'Terrasse': { adr: '00AB0000000055:4' },      // HmIP-BROLL-2, Terrassentuer Wohnzimmer (AKTOR GETAUSCHT 29.11.2026; Vorgaenger 00AB0000000003 fuhr nur halb zu und ist abgelernt; Funk -89/-83 dBm)
     'Kueche': { adr: '00AB0000000004:4' },      // HmIP-BROLL-2, Kuechenfenster (angelernt 03.10.2026; Funk gut, -74 dBm)
     'Bad': { adr: '00AB0000000005:4' },      // HmIP-BROLL, Badezimmer 1. OG (angelernt 03.10.2026; Kanal 4 = SHUTTER_VIRTUAL_RECEIVER)
     'Schlafzimmer': { adr: '00AB0000000006:4' },      // HmIP-BROLL-2, Schlafzimmer 1. OG (angelernt 09.10.2026; Funk schwach, -94 dBm; ersetzt den Dummy-Raum Keller)
@@ -59,7 +59,37 @@ const FUNK_TAKT_MS = 900000, FUNK_START_MS = 30000;     // alle 15 Minuten, erst
 const FUNK_GUT = -80, FUNK_MITTEL = -90;                // >= -80 gruen, -80 bis -90 gelb, darunter rot
 const FUNK_MIN = -120, FUNK_MAX = -20;                  // alles ausserhalb ist keine Messung (HmIP liefert dann 0)
 const letzteAenderung = {}, letzteAbfrage = {};
-let entsperrTimer = null, protokoll = [];
+// 23.11.2026 (Auftrag Besitzer): Bedienung vor Ort erkennen. Anlass: die Terrassentuer fuhr am 22.11.
+// nur zu 30 % herunter; Opa drueckte die Taste, danach lief sie ganz herunter.
+// Die Tasten am Aktor (Kanaele :1 und :2) sind NUR mit dem eigenen Fahrkanal :4 verknuepft, die CCU
+// ist kein Peer. Ein Tastendruck erreicht die Zentrale darum NIE -- belegt: in 57 Tagen CCU-Laufzeit
+// stand kein einziges PRESS_SHORT-Ereignis aller 24 Tastenkanaele je auf einem anderen Wert als
+// 1970-01-01. Darum wird nicht die Taste beobachtet, sondern die POSITION:
+//   a) aendert sie sich ohne eigenen Befehl, hat jemand vor Ort bedient;
+//   b) endet eine eigene Fahrt abseits des Ziels, wurde sie unterwegs gestoppt (Fall vom 22.11.).
+// Zu b): die Pruefung laeuft HAND_PRUEF_MS nach dem Befehl (siehe unten, warum das 7 Minuten sind
+// und nicht die Fahrzeit). Wer frueher prueft, meldet jede normale Fahrt als Fehlschlag.
+// Weicht die Position auch bei der Nachmessung vom Ziel ab, faehrt das Skript EINMAL nach --
+// abschaltbar ueber Allgemein.Nachfahren, siehe nachfahren().
+const HAND_SCHWELLE = 3;      // Prozentpunkte: kleinere Abweichungen sind Messrauschen, keine Bewegung
+const HAND_ZIEL_TOL = 5;      // Prozentpunkte Abstand zum Ziel, ab dem eine Fahrt als unvollstaendig gilt
+// 23.11.2026 nach dem ersten Echtlauf berichtigt: 120 s waren ZU KURZ. Gemessen an der Fahrt um 16:26
+// (ReGa-Zeitstempel von RSSI_PEER = Befehl beim Geraet, von LEVEL = Rueckmeldung bei der Zentrale):
+// alle elf Aktoren empfingen den Befehl sofort (16:26:14/15) und fuhren korrekt, aber die RUECKMELDUNG
+// der neuen Position traf erst 1:57 (Terrasse), 2:12 (Wohnzimmer), 4:15 (Kueche) und 5:10 (Bad) spaeter
+// ein -- HmIP meldet den Stand nicht sofort nach der Fahrt, sondern mit dem naechsten Statusdatagramm.
+// Mit 120 s meldete die Kueche prompt zwei Fehlalarme. Darum 7 Minuten, und eine ZWEITE Messung 2 Minuten
+// danach: erst wenn beide abweichen, wird gemeldet. Eine echte Stoerung erfaehrt man dadurch 9 Minuten
+// nach dem Befehl statt 2 -- das ist der Preis dafuer, dass die Meldung etwas wert ist.
+const HAND_PRUEF_MS = 420000; // 7 min: so lange nach einem eigenen Befehl wird die Ankunft geprueft
+const HAND_NACH_MS = 120000;  // 2 min: Abstand der zweiten Messung, bevor wirklich gemeldet wird
+const MAXHAND = 30;           // so viele Ereignisse haelt das Protokoll vor
+const pruefeBis = {};         // je Raum: Zeitpunkt der Ankunftspruefung (0 = keine offen)
+const pruefVersuch = {};      // je Raum: 0 = erste Messung steht aus, 1 = Nachmessung laeuft
+const erstAbfrage = {};       // die erste Messung nach dem Start nur uebernehmen, nicht melden
+const NACHFAHR_MAX = 1;       // so viele Nachfahrversuche je Fahrt -- bewusst einer, siehe nachfahren()
+const nachVersuch = {};       // je Raum: Zahl der Nachfahrversuche fuer die laufende Fahrt
+let entsperrTimer = null, protokoll = [], handProt = [];
 const simuliert = r => !AKTOR[r.id];
 const hhmm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 const heuteStr = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -102,7 +132,9 @@ async function init() {
             ['Funk_dBm', 'number', 'value', 'Funkguete: der schlechtere der beiden Werte in dBm (0 = keine Messung)', 0, false],
             ['Funk_Geraet', 'number', 'value', 'Funk: wie gut das Geraet die Zentrale hoert (RSSI_DEVICE, dBm)', 0, false],
             ['Funk_Zentrale', 'number', 'value', 'Funk: wie gut die Zentrale das Geraet hoert (RSSI_PEER, dBm)', 0, false],
-            ['Funk_Stand', 'string', 'text', 'Funk: Uhrzeit der letzten gelungenen Messung', '', false]
+            ['Funk_Stand', 'string', 'text', 'Funk: Uhrzeit der letzten gelungenen Messung', '', false],
+            ['Hand_Letzte', 'string', 'text', 'Letzte erkannte Bedienung vor Ort', '', false],
+            ['Hand_Anzahl', 'number', 'value', 'Zahl der erkannten Bedienungen vor Ort', 0, false]
         ]) {
             const full = P + r.id + '.' + id;
             if (!existsState(full)) await createStateAsync(full, def, { name: r.name + ': ' + name, type, role, read: true, write: wr });
@@ -120,7 +152,12 @@ async function init() {
         ['Allgemein.Offen', 'number', 0, 'Rollladen mit Position >= 95 %', false], ['Allgemein.Zu', 'number', 0, 'Rollladen mit Position <= 5 %', false],
         ['Allgemein.Fahrend', 'number', 0, 'Rollladen in Fahrt', false], ['Allgemein.Anzahl', 'number', 0, 'Anzahl Rollladen', false],
         ['Allgemein.Auto_Anzahl', 'number', 0, 'Rollladen mit aktivem Zeitplan', false],
-        ['Allgemein.Protokoll_JSON', 'string', '[]', 'Protokoll', false], ['Allgemein.Protokoll_HTML', 'string', '', 'Protokoll fuer die View', false]
+        ['Allgemein.Protokoll_JSON', 'string', '[]', 'Protokoll', false], ['Allgemein.Protokoll_HTML', 'string', '', 'Protokoll fuer die View', false],
+        ['Allgemein.Hand_JSON', 'string', '[]', 'Bedienung vor Ort: Protokoll', false],
+        ['Allgemein.Hand_HTML', 'string', '', 'Bedienung vor Ort: Protokoll fuer die View', false],
+        ['Allgemein.Hand_Anzahl', 'number', 0, 'Bedienungen vor Ort insgesamt', false],
+        ['Allgemein.Nachfahren', 'boolean', true, 'Unvollstaendige Fahrt automatisch nachfahren', true],
+        ['Allgemein.Nachfahr_Anzahl', 'number', 0, 'Nachfahrversuche insgesamt', false]
     ]) {
         if (!existsState(P + id)) await createStateAsync(P + id, def, { name, type, role: type === 'boolean' ? 'switch' : type === 'string' ? 'text' : 'value', read: true, write: wr });
     }
@@ -129,16 +166,53 @@ async function init() {
 }
 
 // ---------- Protokoll ----------
+async function protHtml() {      // ausgegliedert und beim Start gerufen: sonst steht in der View
+                                 // nach einer Aenderung noch das alte HTML, bis die naechste Aktion kommt
+    const html = protokoll.map(e => '<div style="font-size:14px;line-height:23px;color:#cfd6dc;white-space:nowrap;"><span style="color:#6d7780;">' + e.z + '</span>  <span style="color:' +
+        (e.ok ? 'limegreen' : 'tomato') + ';">●</span>  <b>' + e.raum + '</b> · ' + e.text + '</div>').join('');
+    await setStateAsync(P + 'Allgemein.Protokoll_HTML', html || '<div style="font-size:14px;color:#6d7780;">noch keine Aktion</div>', true);
+}
 async function logge(raum, text, ok) {
     protokoll.unshift({ z: new Date().toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }), raum, text, ok });
     protokoll = protokoll.slice(0, MAXPROT);
     await setStateAsync(P + 'Allgemein.Protokoll_JSON', JSON.stringify(protokoll), true);
-    const html = protokoll.slice(0, 6).map(e => '<div style="font-size:14px;line-height:23px;color:#cfd6dc;white-space:nowrap;"><span style="color:#6d7780;">' + e.z + '</span>  <span style="color:' +
-        (e.ok ? 'limegreen' : 'tomato') + ';">●</span>  <b>' + e.raum + '</b> · ' + e.text + '</div>').join('');
-    await setStateAsync(P + 'Allgemein.Protokoll_HTML', html || '<div style="font-size:14px;color:#6d7780;">noch keine Aktion</div>', true);
+    await protHtml();
     log('Schwiegereltern_Rollladen: ' + raum + ': ' + text + (ok ? '' : ' (nicht ausgefuehrt)'), ok ? 'info' : 'warn');
 }
 async function meldung(r, text) { await setStateAsync(P + r.id + '.Meldung', text, true); }
+
+// ---------- Bedienung vor Ort (23.11.2026) ----------
+// Eigenes Protokoll, getrennt vom Fahrprotokoll: dort stehen die EIGENEN Befehle, hier das, was
+// jemand im Haus getan hat. Meldung als 'warn', damit es im ioBroker-Log auffaellt.
+async function handHtml() {      // auch beim Start aufgerufen, sonst bleibt das Panel leer, bis das erste Ereignis kommt
+    const html = handProt.map(e => '<div style="font-size:14px;line-height:23px;color:#cfd6dc;white-space:nowrap;"><span style="color:#6d7780;">' + e.z +
+        '</span>  <span style="color:#f2a93b;">\u25CF</span>  <b>' + e.raum + '</b> \u00B7 ' + e.text + '</div>').join('');
+    await setStateAsync(P + 'Allgemein.Hand_HTML', html || '<div style="font-size:14px;color:#6d7780;">Seit dem 23.11.2026 wurde keine Bedienung vor Ort erkannt.</div>', true);
+}
+async function handEreignis(r, text) {
+    const zeit = new Date().toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    handProt.unshift({ z: zeit, raum: r.name, text });
+    handProt = handProt.slice(0, MAXHAND);
+    await setStateAsync(P + 'Allgemein.Hand_JSON', JSON.stringify(handProt), true);
+    await handHtml();
+    await setStateAsync(P + r.id + '.Hand_Letzte', zeit + ' \u00B7 ' + text, true);
+    await setStateAsync(P + r.id + '.Hand_Anzahl', (Number(await get(P + r.id + '.Hand_Anzahl')) || 0) + 1, true);
+    await setStateAsync(P + 'Allgemein.Hand_Anzahl', (Number(await get(P + 'Allgemein.Hand_Anzahl')) || 0) + 1, true);
+    log('Schwiegereltern_Rollladen: ' + r.name + ': ' + text, 'warn');      // Praefix 'vor Ort bedient' entfaellt: der Text sagt selbst, was gefunden wurde (auch 'fahre nach')
+}
+// Unvollstaendige Fahrt nachfahren. Bewusst nur EIN Versuch je Fahrt und abschaltbar
+// (Allgemein.Nachfahren): kommt die Fahrt nicht an, weil jemand im Haus sie absichtlich
+// gestoppt hat, arbeitet das Nachfahren gegen diesen Menschen -- unterscheiden kann das
+// Skript die beiden Faelle nicht. Es sendet denselben Zielwert erneut und setzt die
+// Ankunftspruefung neu, ruft aber setzeZiel() NICHT auf (das setzte nachVersuch zurueck).
+async function nachfahren(r, ziel) {
+    nachVersuch[r.id] = (nachVersuch[r.id] || 0) + 1;
+    await aktorLevel(r, ziel);
+    letzteAenderung[r.id] = Date.now();
+    pruefeBis[r.id] = Date.now() + HAND_PRUEF_MS;
+    pruefVersuch[r.id] = 0;
+    await setStateAsync(P + 'Allgemein.Nachfahr_Anzahl', (Number(await get(P + 'Allgemein.Nachfahr_Anzahl')) || 0) + 1, true);
+}
 async function gesperrt() { return !(await get(P + 'Allgemein.Entsperrt')); }
 
 // ---------- XML-RPC fuer echte Aktoren (im Betrieb erprobt) ----------
@@ -249,7 +323,10 @@ async function setzeFahrt(r, f) {
 async function setzeZiel(r, wert, quelle, still) {
     const z = Math.max(0, Math.min((AKTOR[r.id] && AKTOR[r.id].max) || 100, Math.round(Number(wert))));      // max = Obergrenze je Rollladen (derzeit keine gesetzt; Schlafzimmer-Grenze 75 % am 24.10.2026 auf des Besitzers Wunsch aufgehoben)
     await setStateAsync(P + r.id + '.Ziel', z, true);
-    if (!simuliert(r)) { try { await aktorLevel(r, z); letzteAenderung[r.id] = Date.now(); } catch (e) { await meldung(r, 'Fehler: ' + e.message); if (!still) await logge(r.name, quelle + ': ' + e.message, false); return false; } }   // still = Wiederholversuch, nicht erneut protokollieren
+    nachVersuch[r.id] = 0;      // neue Fahrt: das Nachfahr-Guthaben ist wieder frisch. nachfahren() ruft
+                                // diese Funktion absichtlich NICHT auf, sonst setzte es sich selbst zurueck
+                                // und das Skript faende nie ein Ende.
+    if (!simuliert(r)) { try { await aktorLevel(r, z); letzteAenderung[r.id] = Date.now(); pruefeBis[r.id] = Date.now() + HAND_PRUEF_MS; pruefVersuch[r.id] = 0; } catch (e) { await meldung(r, 'Fehler: ' + e.message); if (!still) await logge(r.name, quelle + ': ' + e.message, false); return false; } }   // still = Wiederholversuch, nicht erneut protokollieren
     return true;
 }
 async function fahre(r, b, quelle, still) {
@@ -470,11 +547,57 @@ async function takt() {      // jede Sekunde
             } else if ((await get(P + r.id + '.Fahrt')) !== 0) await setzeFahrt(r, 0);
         } else {                                  // echter Aktor: Position lesen (3 s in Fahrt, sonst 30 s)
             const jetzt = Date.now(), unterwegs = letzteAenderung[r.id] && jetzt - letzteAenderung[r.id] < 120000;
+            // Bedienung vor Ort (b): HAND_PRUEF_MS nach einem eigenen Befehl ist jede Fahrt gefahren UND
+            // gemeldet -- einmal frisch nachsehen, ob das Ziel wirklich erreicht wurde. Weicht es auch
+            // bei der Nachmessung ab, wurde die Fahrt unterwegs gestoppt (oder ist aus einem anderen
+            // Grund nicht angekommen) -- dann wird gemeldet und einmal nachgefahren.
+            if (pruefeBis[r.id] && jetzt >= pruefeBis[r.id]) {
+                try {
+                    const ist = await aktorLesen(r);
+                    const ziel = Number(await get(P + r.id + '.Ziel'));
+                    if (ist === null) { pruefeBis[r.id] = 0; pruefVersuch[r.id] = 0; }
+                    else {
+                        await setStateAsync(P + r.id + '.Position', ist, true);
+                        letzteAbfrage[r.id] = jetzt;
+                        if (!isNaN(ziel) && Math.abs(ist - ziel) > HAND_ZIEL_TOL) {
+                            if (!pruefVersuch[r.id]) { pruefVersuch[r.id] = 1; pruefeBis[r.id] = jetzt + HAND_NACH_MS; }   // einmal nachmessen, die Rueckmeldung kann noch unterwegs sein
+                            else {
+                                pruefeBis[r.id] = 0; pruefVersuch[r.id] = 0;
+                                const darf = (await get(P + 'Allgemein.Nachfahren')) === true && (nachVersuch[r.id] || 0) < NACHFAHR_MAX;
+                                if (darf) {
+                                    try {
+                                        await nachfahren(r, ziel);
+                                        await handEreignis(r, 'Fahrt unvollstaendig: steht bei ' + ist + ' %, Ziel war ' + ziel + ' % \u2014 fahre nach');
+                                    } catch (e) {
+                                        await handEreignis(r, 'Fahrt unvollstaendig: steht bei ' + ist + ' %, Ziel war ' + ziel + ' % \u2014 Nachfahren fehlgeschlagen (' + e.message + ')');
+                                    }
+                                } else if ((nachVersuch[r.id] || 0) >= NACHFAHR_MAX) {
+                                    await handEreignis(r, 'steht nach dem Nachfahren weiter bei ' + ist + ' %, Ziel war ' + ziel + ' % \u2014 wird nicht noch einmal versucht');
+                                } else {
+                                    await handEreignis(r, 'Fahrt unvollstaendig: steht bei ' + ist + ' %, Ziel war ' + ziel + ' % \u2014 unterwegs gestoppt? (Nachfahren ist ausgeschaltet)');
+                                }
+                            }
+                        } else { pruefeBis[r.id] = 0; pruefVersuch[r.id] = 0; nachVersuch[r.id] = 0; }      // angekommen
+                    }
+                } catch (e) { pruefeBis[r.id] = 0; pruefVersuch[r.id] = 0; }         // CCU stumm: naechste Fahrt prueft wieder
+            }
             if (jetzt - (letzteAbfrage[r.id] || 0) > (unterwegs ? 3000 : 30000)) {
                 letzteAbfrage[r.id] = jetzt;
                 try {
                     const neu = await aktorLesen(r);
-                    if (neu !== null) { const alt = pos; await setStateAsync(P + r.id + '.Position', neu, true); await setzeFahrt(r, neu > alt ? 1 : neu < alt ? -1 : 0); if (neu === alt && unterwegs) letzteAenderung[r.id] = 0; }
+                    if (neu !== null) {
+                        const alt = pos;
+                        await setStateAsync(P + r.id + '.Position', neu, true);
+                        await setzeFahrt(r, neu > alt ? 1 : neu < alt ? -1 : 0);
+                        if (neu === alt && unterwegs) letzteAenderung[r.id] = 0;
+                        // Bedienung vor Ort (a): Position bewegt sich, ohne dass wir etwas gesendet haben
+                        // pruefeBis mitpruefen, nicht nur 'unterwegs': meldet der Aktor kurz nach dem Befehl noch
+                        // den ALTEN Wert, setzt die Zeile darueber letzteAenderung auf 0 -- 'unterwegs' waere dann
+                        // false, und die danach einsetzende EIGENE Fahrt kaeme als Handbedienung ins Protokoll.
+                        // pruefeBis laeuft die vollen 7 Minuten und deckt dieses Loch ab.
+                        if (!erstAbfrage[r.id]) erstAbfrage[r.id] = true;
+                        else if (!unterwegs && !pruefeBis[r.id] && Math.abs(neu - alt) > HAND_SCHWELLE) await handEreignis(r, 'von Hand bewegt: ' + alt + ' % \u2192 ' + neu + ' %');
+                    }
                 } catch (e) { /* naechster Versuch */ }
             }
         }
@@ -484,6 +607,8 @@ async function takt() {      // jede Sekunde
 (async () => {
     await init();
     try { protokoll = JSON.parse((await get(P + 'Allgemein.Protokoll_JSON')) || '[]'); } catch (e) { protokoll = []; }
+    try { handProt = JSON.parse((await get(P + 'Allgemein.Hand_JSON')) || '[]'); } catch (e) { handProt = []; }
+    await handHtml();
     for (const r of ROOMS) {
         on({ id: P + r.id + '.Befehl', ack: false, change: 'any' }, o => { befehl(r, o.state.val); });
         on({ id: P + r.id + '.Hoch_Schritt', ack: false, change: 'any' }, o => { zeitSchritt(r, 'Hoch', o.state.val); });
@@ -493,6 +618,13 @@ async function takt() {      // jede Sekunde
     }
     on({ id: P + 'Allgemein.Alle_Befehl', ack: false, change: 'any' }, async o => {
         const b = String(o.state.val); await setStateAsync(P + 'Allgemein.Alle_Befehl', '', true);
+        if (b === 'nachfahren_an' || b === 'nachfahren_aus') {      // 23.11.2026: Schalter im Panel 'Bedienung vor Ort'
+            if (await gesperrt()) { await logge('Alle', b + ' abgelehnt (gesperrt)', false); return; }
+            const an = b === 'nachfahren_an';
+            await setStateAsync(P + 'Allgemein.Nachfahren', an, true);
+            await logge('Alle', 'Nachfahren ' + (an ? 'eingeschaltet' : 'ausgeschaltet'), true);
+            return;
+        }
         if (!['auf', 'zu', 'stopp'].includes(b)) return;
         if (await gesperrt()) { await logge('Alle', b + ' abgelehnt (gesperrt)', false); return; }
         for (const r of ROOMS) { if (await fahre(r, b, 'Bedienung')) await meldung(r, 'Gesendet ' + new Date().toLocaleTimeString('de-DE') + ': ' + BEFEHLTEXT[b]); }
@@ -503,7 +635,7 @@ async function takt() {      // jede Sekunde
         if (o.state.val === true) { await setStateAsync(P + 'Allgemein.Entsperrt', true, true); entsperrTimer = setTimeout(() => { setState(P + 'Allgemein.Entsperrt', false, true); }, ENTSPERR_MS); }
         else await setStateAsync(P + 'Allgemein.Entsperrt', false, true);
     });
-    if (!protokoll.length) await setStateAsync(P + 'Allgemein.Protokoll_HTML', '<div style="font-size:14px;color:#6d7780;">noch keine Aktion</div>', true);
+    await protHtml();                        // Protokollfeld aus dem gespeicherten JSON neu aufbauen
     await sonnenZeiten();                    // Hoch- und Runter-Zeiten der gekoppelten Raeume auf heute setzen, BEVOR der Zeitplan das erste Mal prueft
     await pruefeZeitplan();
     setInterval(sonnenZeiten, 300000);       // alle 5 Minuten: holt den Mitternachtswechsel nach, auch wenn das Skript dabei stand
