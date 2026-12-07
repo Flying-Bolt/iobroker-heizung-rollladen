@@ -442,7 +442,7 @@ gemeinsamen Systemregler, die über **eBUS** mitgelesen wird (Adapter `ebus.1`).
 ## Die fünf Betriebsarten
 
 Fünf deckungsgleiche SVG-Bilder liegen übereinander; sichtbar ist immer genau eines, gesteuert
-über `0_userdata.0.Hybridschema.Modus`:
+über `0_userdata.0.Hybridschema.Modus` (ein sechstes Bild kommt als Auflage hinzu, siehe unten):
 
 `standby` · `wp_heizen` · `wp_warmwasser` · `gas_heizen` · `gas_warmwasser`
 
@@ -455,6 +455,37 @@ Das Skript bestimmt den Modus alle 30 Sekunden:
 
 Geschrieben wird **nur, solange `Automatik = true`** ist. Ein Knopfdruck in der View (Wert ohne
 `ack`) schaltet die Automatik selbsttätig ab; der Knopf „Automatik" schaltet sie wieder ein.
+
+## Ein sechstes Bild, das kein Modus ist: Umwälzung im Stillstand
+
+Läuft die Heizkreispumpe, während **kein Erzeuger** arbeitet — Pumpennachlauf, Taktpause —, dann
+zirkuliert der Heizkreis trotzdem und gibt die Restwärme aus dem Kesselinhalt ab. `standby` zeigt
+aber **null Flusspfade**, das Bild behauptete also Stillstand.
+
+Gelöst **ohne** sechsten Modus, damit die Zustandslogik des Skripts unberührt bleibt:
+`umwaelzung.svg` ist `standby.svg` plus den **vollständigen** Heizkreis in eigener Klasse
+`flow-circ`, eingeblendet von einem HTML-Widget mit `<img>` über den Schemabildern:
+
+```
+display:{a:…Hybridschema.Modus;b:…Hybridschema.Pumpe_Heizkreis;(a==='standby')?((b==='an')?'block':'none'):'none'}
+```
+
+Drei Dinge daran sind wichtig:
+
+- **`z-index` und `pointer-events`.** Das Widget liegt deckungsgleich über den Bildern (`z-index 2`
+  gegen 1), aber unter den Infokästen. Ohne **`pointer-events: none`** — am Rahmen *und* am Bild —
+  fängt eine solche Auflage sämtliche Knöpfe darunter ab.
+- **Verschachtelte Bedingung statt `&&`.** In einer vis-Bindung ist jedes `&` heikel, weil es als
+  Beginn einer HTML-Entität gelesen werden kann; die Bindung bricht dann still. Die Schachtelung
+  `(a===…)?((b===…)?x:y):y` kommt ohne `&` aus.
+- **Der ganze Kreis, nicht nur der Teil nach dem Mischer.** Die Pumpe fördert durch Kessel,
+  Mischer, Heizkörper und Rücklauf; wer nur die Leitungen nach dem Mischer einblendet, zeichnet
+  einen Kreis, der nicht geschlossen ist.
+
+> **Und die Farbe muss mitgedacht werden:** Ohne Erzeuger gibt es kaum Spreizung — gemessen
+> 41,9 °C Vorlauf gegen 42,0 °C Rücklauf. Rot gegen Blau wäre hier eine Behauptung. Stattdessen
+> einheitlich gedämpft (`#cdd9e5`) und mit **2 s** statt 1,2 s Umlaufzeit langsamer: es wird Wärme
+> verteilt, nicht erzeugt.
 
 ## Woran erkannt wird, ob der Gaskessel brennt — drei Ebenen
 
@@ -587,9 +618,26 @@ Warmwasserbetrieb, neutral im Stillstand).
 > vergleichen. Gruppen, die in **allen** Zuständen gleich sind, zeigen ihren Zustand nicht —
 > so fiel hier auf, dass der Mischer und der Heizkörper immer gleich aussahen.
 
-> **Vorsicht bei der Sichtkontrolle:** ImageMagick rendert `fill="url(#…)"` nicht. In so
-> erzeugten PNGs fehlen Verlaufsfüllungen ersatzlos — daraus darf man nicht schließen, dass ein
-> Bauteil fehlt. Für Verläufe einen Browser-Render nehmen.
+> **Vorsicht bei der Sichtkontrolle:** ImageMagick rendert `fill="url(#…)"` nicht und ignoriert
+> den `<style>`-Block. In so erzeugten PNGs fehlen **alle** Verlaufsfüllungen und **alle**
+> Flusslinien — daraus darf man nicht schließen, dass ein Bauteil fehlt. Brauchbar ist das nur
+> für Bauteile mit Inline-Attributen.
+>
+> **Vollständig rendert ein Browser ohne Oberfläche**, direkt auf die SVG-Adresse:
+> ```
+> chrome --headless=new --disable-gpu --hide-scrollbars \
+>   --user-data-dir=<eigenes Profil> --window-size=1600,1200 \
+>   --screenshot=<ziel.png> "http://<host>:8082/vis-2.0/<projekt>/img/<datei>.svg"
+> ```
+> **Einzelne SVGs** gehen damit einwandfrei. Die **komplette View** dagegen nicht — die bleibt im
+> Ladebild hängen, weil die Websocket-Verbindung nicht fertig wird.
+
+> **Jede Animation braucht ein Rohr darunter.** Zu jedem `<path class="flow-…">` muss ein
+> gezeichnetes Rohr existieren, das **jeden einzelnen Eckpunkt** des Pfades trägt. Wird ein
+> Bauteil aus dem Bild genommen, bleibt leicht die zugehörige Animation stehen — dann wandern
+> Punkte durch leeren Raum, und niemand sieht es, weil dort ja nichts ist, was auffallen könnte.
+> Die Prüfung muss **Punkt für Punkt** arbeiten, nicht „ein Rohr deckt den ganzen Pfad": lange
+> Strecken bestehen aus mehreren Stücken, sonst meldet die Prüfung Fehlalarme.
 
 Gearbeitet wird über die **`d`-Attribute**, nicht über die Klassen: Dieselbe Leitung kommt je
 nach Betriebsart ein- oder zweimal vor — einmal als Rohr, einmal als Strömungsanimation.

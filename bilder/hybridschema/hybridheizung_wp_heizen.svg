@@ -205,8 +205,7 @@
     <!-- Rücklauf zu Pufferspeicher & Hydraulikstation -->
     <path class="pipe-return" d="M 1315 918 L 505 918 L 505 655" />
     <path class="flow-return" d="M 1315 918 L 505 918 L 505 655" />
-             <path class="flow-return" d="M 647.5 918 L 647.5 845" />
-
+       
     <!-- Rohrwendel-Rücklauf vom Warmwasserspeicher (915,755) zum Haupt-Rücklauf (955,918) -->
     <path class="pipe-return" d="M 915 755 L 955 755 L 955 918" />
     <circle cx="955" cy="918" r="6" fill="#5aa8d6" />
