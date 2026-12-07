@@ -65,6 +65,8 @@
     .legend-txt { font-family: 'Roboto Condensed', Arial, sans-serif; font-size: 20px; font-weight: 400; fill: #e2e8f0; dominant-baseline: central; }
     .type-txt { font-family: 'Roboto Condensed', Arial, sans-serif; font-size: 16px; font-weight: 600; fill: #94a3b8; text-anchor: middle; dominant-baseline: central; letter-spacing: 0.2px; }
     .type-txt-vert { font-family: 'Roboto Condensed', Arial, sans-serif; font-size: 15px; font-weight: 600; fill: #475569; text-anchor: middle; dominant-baseline: central; letter-spacing: 0.4px; }
+    .buffer-txt { font-family: 'Roboto Condensed', Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #334155; text-anchor: middle; dominant-baseline: central; }
+    .buffer-txt-small { font-family: 'Roboto Condensed', Arial, sans-serif; font-size: 13px; font-weight: 600; fill: #475569; text-anchor: middle; dominant-baseline: central; }
     .type-txt-dark { font-family: 'Roboto Condensed', Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #334155; text-anchor: middle; dominant-baseline: central; }
     .flow-supply { fill: none; stroke: #fecaca; stroke-width: 4; stroke-dasharray: 14 26; stroke-linecap: round; stroke-linejoin: round; animation: pipeFlow 1.2s linear infinite; }
     .flow-return { fill: none; stroke: #e0f2fe; stroke-width: 4; stroke-dasharray: 14 26; stroke-linecap: round; stroke-linejoin: round; animation: pipeFlow 1.2s linear infinite; }
@@ -401,6 +403,37 @@
     <circle cx="1111" cy="370" r="4" fill="#64748b" />
     <line x1="1125" y1="370" x2="1188" y2="370" stroke="#475569" stroke-width="3" stroke-linecap="round" />
 
+    <!-- Heizwasser-Puffer 100 l im Kesselgehaeuse (Nachtrag 07.12.2026) -->
+    <!-- Ruecklauf kommt rechts bei y=740 unten herein, Vorlauf verlaesst den -->
+    <!-- Puffer links bei y=585 (Speicher) und rechts bei y=680 (Mischer).    -->
+    <g id="device-gas-buffer">
+      <!-- Waermeuebergang vom Brenner darunter in den Wasserinhalt -->
+      <line x1="1128" y1="712" x2="1128" y2="748" stroke="#94a3b8" stroke-width="5" stroke-linecap="round" />
+      <line x1="1172" y1="712" x2="1172" y2="748" stroke="#94a3b8" stroke-width="5" stroke-linecap="round" />
+
+      <!-- Behaelterwand -->
+      <path d="M 1092 432 Q 1092 412 1150 412 Q 1208 412 1208 432 L 1208 700 Q 1208 720 1150 720 Q 1092 720 1092 700 Z"
+            fill="url(#cylinderGrad)" stroke="#94a3b8" stroke-width="2.5" />
+      <!-- Wasserinhalt -->
+      <path d="M 1101 436 Q 1101 421 1150 421 Q 1199 421 1199 436 L 1199 697 Q 1199 711 1150 711 Q 1101 711 1101 697 Z"
+            fill="#9fd3f0" opacity="0.5" />
+      <line x1="1093" y1="434" x2="1207" y2="434" stroke="#94a3b8" stroke-width="1.5" />
+      <line x1="1093" y1="698" x2="1207" y2="698" stroke="#94a3b8" stroke-width="1.5" />
+
+      <!-- Innenanschluesse: Ruecklauf unten hinein, zwei Vorlaeufe heraus -->
+      <path d="M 1220 740 L 1186 740 L 1186 672" fill="none" stroke="#5aa8d6" stroke-width="6"
+            stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M 1220 680 L 1214 680 L 1214 550 L 1200 550" fill="none" stroke="#ee2b2b" stroke-width="6"
+            stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M 1080 585 L 1086 585 L 1086 550 L 1100 550" fill="none" stroke="#ee2b2b" stroke-width="6"
+            stroke-linecap="round" stroke-linejoin="round" />
+
+      <!-- Beschriftung -->
+      <text x="1150" y="548" class="buffer-txt">Puffer</text>
+      <text x="1150" y="570" class="buffer-txt">100 l</text>
+      <text x="1150" y="594" class="buffer-txt-small">Heizwasser</text>
+    </g>
+
     <!-- Sichtfeld für die Brennerflamme unten (74 x 78 px) -->
     <rect x="1113" y="746" width="74" height="78" rx="8" fill="#101418" stroke="#64748b" stroke-width="2.5" />
     <g transform="translate(1150, 802)" opacity="0.35">
@@ -413,10 +446,11 @@
 
   <!-- 6.6 MISCHER (3-Wege-Mischventil bei 1315, 680) -->
   <g id="device-mixer" transform="translate(1315, 680)">
+    <!-- Stellung WARMWASSER: Heizkreis gesperrt (disablehc = 1), Mischer zu -->
     <circle cx="0" cy="0" r="22" fill="#000000" stroke="#475569" stroke-width="2" />
-    <polygon points="0,0 -17,-11 -17,11" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5" />
-    <polygon points="0,0 17,-11 17,11" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5" />
-    <polygon points="0,0 -11,17 11,17" fill="#5aa8d6" stroke="#0f172a" stroke-width="1.5" />
+    <polygon points="0,0 -17,-11 -17,11" fill="#1e293b" stroke="#0f172a" stroke-width="1.5" />
+    <polygon points="0,0 17,-11 17,11" fill="#1e293b" stroke="#0f172a" stroke-width="1.5" />
+    <polygon points="0,0 -11,17 11,17" fill="#1e293b" stroke="#0f172a" stroke-width="1.5" />
     <circle cx="0" cy="0" r="3.8" fill="#0f172a" />
   </g>
 

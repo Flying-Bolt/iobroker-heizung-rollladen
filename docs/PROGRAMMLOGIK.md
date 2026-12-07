@@ -456,16 +456,34 @@ Das Skript bestimmt den Modus alle 30 Sekunden:
 Geschrieben wird **nur, solange `Automatik = true`** ist. Ein Knopfdruck in der View (Wert ohne
 `ack`) schaltet die Automatik selbsttätig ab; der Knopf „Automatik" schaltet sie wieder ein.
 
-## Warum der Gaskessel über den Strom erkannt wird
+## Woran erkannt wird, ob der Gaskessel brennt — drei Ebenen
 
 Ein konventioneller Kessel hängt meist über einen **Buskoppler** am eBUS und liefert dort
-**keine eigenen Messwerte** — keine Kesseltemperatur, keinen Brennerstatus. Ob er brennt, wird
-deshalb aus seiner Leistungsaufnahme geschlossen (Shelly Pro 2PM), mit zwei Schwellen gegen
-Flattern: `Gas_Ein_W` und `Gas_Aus_W`.
+**keine Kesseltemperatur**. Ob er brennt, beantwortet `gasBrennt()` in drei Stufen, jede mit
+einer Altersgrenze — eine Antwort, die zu alt ist, wird verworfen statt geglaubt:
 
-> **Das ist ein Schluss, kein Messwert.** Zwischen Ruhelast und Betrieb liegen oft nur wenige
-> Watt, und eine Taktpause sieht aus wie Betrieb. Wer es genau braucht, zieht einen **Gaszähler**
-> hinzu: fließt Gas, brennt der Brenner. Die View zeigt beides nebeneinander.
+| Ebene | Quelle | gilt, wenn | Konstante |
+|---|---|---|---|
+| 1 | **Flammensignal des Geräts** (`v32.Flame`) | echter Wahrheitswert **und** höchstens 8 Min alt | `FLAMME_MAX_ALTER_MIN` |
+| 2 | **Gasdurchfluss** aus dem Zähler | höchstens 15 Min alt | `FLUSS_MAX_ALTER_MIN` |
+| 3 | **Leistungsaufnahme** (Zwischenstecker), Hysterese | immer | `Gas_Ein_W` / `Gas_Aus_W` |
+
+Die Reihenfolge ist in zwei Schritten gewachsen, und beide Schritte lohnen das Nachlesen:
+
+* **Der Strom allein taugt nicht.** Gemessen wurden **21,4 W im Betrieb** und **35–38 W im
+  Stillstand** — die Schwelle von 26 W lag mitten in der Grundlast und zeigte das Gegenteil des
+  Richtigen. Eine Taktpause sieht aus wie Betrieb.
+* **Der Gaszähler hängt nach.** Er wird optisch nur alle 5 Minuten gelesen und mittelt über das
+  Intervall. Nach dem Abschalten meldet er noch Durchfluss — im Betrieb gemessen: Flamme aus um
+  10:32, Ventil zu um 10:42, Zähler meldet um 10:43 noch 0,49 m³/h. Das Flammensignal kommt im
+  Mittel **2,3 Minuten früher** und hängt am Ende nicht nach.
+
+> **Konsequenz für die Anzeige:** Eine Kachel darf aus einem Zählerwert **nicht** „Brenner läuft"
+> folgern. Zeige den Wert und sage dazu, dass er nachhängt; das Urteil gehört zur Ebene 1.
+> Genau dieser Fehler steckte hier bis zum 07.12.2026 in der Erklärkachel.
+
+> **Nicht verwechseln:** Das Gerät meldet ein Flammen**signal**, aber keine Isttemperatur. Eine
+> Kesselwassertemperatur gibt es als Messwert nicht.
 
 ## Überwachung der Regleruhr
 
@@ -528,6 +546,50 @@ eingezeichnet, die es gar nicht gibt.
   entfällt.
 * Die Fußbodenheizung hatte je einen Vor- und Rücklaufstich; beide entfallen, der Heizkörper
   bleibt als einziger Verbraucher.
+
+> **Ein Behälter *im* Gerät ist etwas anderes als ein Pufferspeicher.** Der oben entfernte Puffer
+> war ein **eigenes Gerät**, das es in der Anlage nicht gab. Der Gaskessel hat davon unabhängig
+> einen **Wasserinhalt, der als Heizwasserpuffer dient**; der ist seit 07.12.2026 im Kesselgehäuse
+> eingezeichnet, mit Wärmeschichtung und Konvektionsblasen — **aber nur in den Bildern, in denen
+> der Brenner wirklich läuft**. In Stillstand und Wärmepumpenbetrieb bleibt das Wasser kühl, sonst
+> behauptet das Bild etwas Falsches.
+
+## Flussrichtung, Ventile und Mischer — worauf es in den Schemabildern ankommt
+
+**Die Fließrichtung steckt in der Reihenfolge der Koordinaten.** Die Animation ist
+`@keyframes pipeFlow { from { stroke-dashoffset: 40; } to { stroke-dashoffset: 0; } }` — ein
+fallender `dashoffset` schiebt das Strichmuster vom `M`-Punkt zum Pfadende. Wer eine Leitung
+„nur verlängert" und dabei den Startpunkt vertauscht, dreht damit unbemerkt den Strom um. Beim
+Nachziehen der Kesselanschlüsse ist genau das passiert: zwei Vorläufe liefen **in** den Puffer
+hinein, während daneben der Vorlauf nach außen floss.
+
+**Bauteile sollen ihren Zustand zeigen, und zwar in einer gemeinsamen Farbsprache:**
+
+| Farbe | Bedeutung |
+|---|---|
+| `#ee2b2b` | heißer Zulauf |
+| `#ef8b3c` | warmer Abgang, aktives Bauteil |
+| `#5aa8d6` | Rücklauf |
+| `#1e293b` | gesperrter Weg |
+| `#f8fafc` | neutral, kein Durchfluss |
+
+So gelöst sind das **Umschaltventil** (`device-dhw-diverter`, drei Fassungen) und seit dem
+07.12.2026 auch der **Mischer** (`device-mixer`: offen im Heizbetrieb, gesperrt im
+Warmwasserbetrieb, neutral im Stillstand).
+
+> **Sagen, was abgeleitet ist.** Die Mischerstellung ist **keine Messung** — der Regler meldet
+> mit `Hc1MixerMovement` nur **Bewegung**, keine Position. Die Darstellung folgt dem
+> Betriebsmodus: im Warmwasserbetrieb ist der Heizkreis gesperrt (`disablehc = 1`). Wer solche
+> Ableitungen nicht dokumentiert, erzeugt ein Bild, dem man mehr glaubt, als es weiß.
+
+> **Prüfen lässt sich das mit einem kleinen Skript** statt mit dem Auge: je Bild alle
+> `<path class="flow-…">` auflisten und jede Bauteilgruppe über alle Bilder hinweg per Hash
+> vergleichen. Gruppen, die in **allen** Zuständen gleich sind, zeigen ihren Zustand nicht —
+> so fiel hier auf, dass der Mischer und der Heizkörper immer gleich aussahen.
+
+> **Vorsicht bei der Sichtkontrolle:** ImageMagick rendert `fill="url(#…)"` nicht. In so
+> erzeugten PNGs fehlen Verlaufsfüllungen ersatzlos — daraus darf man nicht schließen, dass ein
+> Bauteil fehlt. Für Verläufe einen Browser-Render nehmen.
 
 Gearbeitet wird über die **`d`-Attribute**, nicht über die Klassen: Dieselbe Leitung kommt je
 nach Betriebsart ein- oder zweimal vor — einmal als Rohr, einmal als Strömungsanimation.

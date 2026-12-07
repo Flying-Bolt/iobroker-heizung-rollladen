@@ -51,6 +51,16 @@
     <clipPath id="flueClip">
       <rect x="1134" y="0" width="32" height="328" />
     </clipPath>
+    <!-- Waermeschichtung im Puffer, nur wenn der Brenner laeuft (07.12.2026) -->
+    <linearGradient id="bufferWarmGrad" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#9fd3f0" />
+      <stop offset="30%" stop-color="#fbbf24" />
+      <stop offset="70%" stop-color="#fb923c" />
+      <stop offset="100%" stop-color="#f87171" />
+    </linearGradient>
+    <clipPath id="bufferClip">
+      <path d="M 1101 436 Q 1101 421 1150 421 Q 1199 421 1199 436 L 1199 697 Q 1199 711 1150 711 Q 1101 711 1101 697 Z" />
+    </clipPath>
   </defs>
 
   <style type="text/css"><![CDATA[
@@ -65,6 +75,8 @@
     .legend-txt { font-family: 'Roboto Condensed', Arial, sans-serif; font-size: 20px; font-weight: 400; fill: #e2e8f0; dominant-baseline: central; }
     .type-txt { font-family: 'Roboto Condensed', Arial, sans-serif; font-size: 16px; font-weight: 600; fill: #94a3b8; text-anchor: middle; dominant-baseline: central; letter-spacing: 0.2px; }
     .type-txt-vert { font-family: 'Roboto Condensed', Arial, sans-serif; font-size: 15px; font-weight: 600; fill: #475569; text-anchor: middle; dominant-baseline: central; letter-spacing: 0.4px; }
+    .buffer-txt { font-family: 'Roboto Condensed', Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #334155; text-anchor: middle; dominant-baseline: central; }
+    .buffer-txt-small { font-family: 'Roboto Condensed', Arial, sans-serif; font-size: 13px; font-weight: 600; fill: #475569; text-anchor: middle; dominant-baseline: central; }
     .type-txt-dark { font-family: 'Roboto Condensed', Arial, sans-serif; font-size: 12px; font-weight: 700; fill: #334155; text-anchor: middle; dominant-baseline: central; }
     .flow-supply { fill: none; stroke: #fecaca; stroke-width: 4; stroke-dasharray: 14 26; stroke-linecap: round; stroke-linejoin: round; animation: pipeFlow 1.2s linear infinite; }
     .flow-return { fill: none; stroke: #e0f2fe; stroke-width: 4; stroke-dasharray: 14 26; stroke-linecap: round; stroke-linejoin: round; animation: pipeFlow 1.2s linear infinite; }
@@ -93,6 +105,13 @@
       18% { opacity: 0.42; }
       82% { opacity: 0.32; }
       100% { transform: translateY(-25px); opacity: 0; }
+    }
+    .buffer-bubble { animation: bufferRise 3.4s linear infinite; }
+    @keyframes bufferRise {
+      0% { transform: translateY(0); opacity: 0; }
+      14% { opacity: 0.8; }
+      80% { opacity: 0.5; }
+      100% { transform: translateY(-262px); opacity: 0; }
     }
   ]]></style>
 
@@ -392,6 +411,49 @@
     <circle cx="1111" cy="370" r="4" fill="#64748b" />
     <line x1="1125" y1="370" x2="1188" y2="370" stroke="#475569" stroke-width="3" stroke-linecap="round" />
 
+    <!-- Heizwasser-Puffer 100 l im Kesselgehaeuse (Nachtrag 07.12.2026) -->
+    <!-- Ruecklauf kommt rechts bei y=740 unten herein, Vorlauf verlaesst den -->
+    <!-- Puffer links bei y=585 (Speicher) und rechts bei y=680 (Mischer).    -->
+    <g id="device-gas-buffer">
+      <!-- Waermeuebergang vom Brenner darunter in den Wasserinhalt -->
+      <line x1="1128" y1="712" x2="1128" y2="748" stroke="#94a3b8" stroke-width="5" stroke-linecap="round" />
+      <line x1="1172" y1="712" x2="1172" y2="748" stroke="#94a3b8" stroke-width="5" stroke-linecap="round" />
+
+      <!-- Behaelterwand -->
+      <path d="M 1092 432 Q 1092 412 1150 412 Q 1208 412 1208 432 L 1208 700 Q 1208 720 1150 720 Q 1092 720 1092 700 Z"
+            fill="url(#cylinderGrad)" stroke="#94a3b8" stroke-width="2.5" />
+      <!-- Wasserinhalt -->
+      <path d="M 1101 436 Q 1101 421 1150 421 Q 1199 421 1199 436 L 1199 697 Q 1199 711 1150 711 Q 1101 711 1101 697 Z"
+            fill="url(#bufferWarmGrad)" opacity="0.62" />
+      <!-- Konvektion: das Wasser steigt ueber dem Brenner auf -->
+      <g clip-path="url(#bufferClip)">
+        <circle class="buffer-bubble" cx="1127" cy="702" r="5.5" fill="#fff7ed" style="animation-duration: 3.4s; animation-delay: 0s;" />
+        <circle class="buffer-bubble" cx="1150" cy="704" r="4" fill="#fff7ed" style="animation-duration: 4.1s; animation-delay: 0.9s;" />
+        <circle class="buffer-bubble" cx="1173" cy="702" r="5" fill="#fff7ed" style="animation-duration: 3.7s; animation-delay: 1.7s;" />
+        <circle class="buffer-bubble" cx="1139" cy="706" r="3.5" fill="#ffedd5" style="animation-duration: 4.5s; animation-delay: 2.4s;" />
+        <circle class="buffer-bubble" cx="1162" cy="705" r="3" fill="#ffedd5" style="animation-duration: 3.9s; animation-delay: 3.1s;" />
+      </g>
+      <line x1="1093" y1="434" x2="1207" y2="434" stroke="#94a3b8" stroke-width="1.5" />
+      <line x1="1093" y1="698" x2="1207" y2="698" stroke="#94a3b8" stroke-width="1.5" />
+
+      <!-- Innenanschluesse: Ruecklauf unten hinein, zwei Vorlaeufe heraus -->
+      <path d="M 1220 740 L 1186 740 L 1186 672" fill="none" stroke="#5aa8d6" stroke-width="6"
+            stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M 1220 680 L 1214 680 L 1214 550 L 1200 550" fill="none" stroke="#ee2b2b" stroke-width="6"
+            stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M 1080 585 L 1086 585 L 1086 550 L 1100 550" fill="none" stroke="#ee2b2b" stroke-width="6"
+            stroke-linecap="round" stroke-linejoin="round" />
+
+      <!-- Fluss im Betrieb: Ruecklauf unten hinein, Vorlauf rechts hinaus -->
+      <path class="flow-return" d="M 1220 740 L 1186 740 L 1186 672" />
+      <path class="flow-supply" d="M 1200 550 L 1214 550 L 1214 680 L 1220 680" />
+
+      <!-- Beschriftung -->
+      <text x="1150" y="548" class="buffer-txt">Puffer</text>
+      <text x="1150" y="570" class="buffer-txt">100 l</text>
+      <text x="1150" y="594" class="buffer-txt-small">Heizwasser</text>
+    </g>
+
     <!-- Sichtfeld für die Brennerflamme unten (74 x 78 px) -->
     <rect x="1113" y="746" width="74" height="78" rx="8" fill="#101418" stroke="#64748b" stroke-width="2.5" />
     <g transform="translate(1150, 804)">
@@ -410,9 +472,10 @@
 
   <!-- 6.6 MISCHER (3-Wege-Mischventil bei 1315, 680) -->
   <g id="device-mixer" transform="translate(1315, 680)">
-    <circle cx="0" cy="0" r="22" fill="#000000" stroke="#475569" stroke-width="2" />
-    <polygon points="0,0 -17,-11 -17,11" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5" />
-    <polygon points="0,0 17,-11 17,11" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5" />
+    <!-- Stellung HEIZEN: offen zum Heizkreis, Ruecklauf wird beigemischt -->
+    <circle cx="0" cy="0" r="22" fill="#000000" stroke="#ef8b3c" stroke-width="2" />
+    <polygon points="0,0 -17,-11 -17,11" fill="#ee2b2b" stroke="#0f172a" stroke-width="1.5" />
+    <polygon points="0,0 17,-11 17,11" fill="#ef8b3c" stroke="#0f172a" stroke-width="1.5" />
     <polygon points="0,0 -11,17 11,17" fill="#5aa8d6" stroke="#0f172a" stroke-width="1.5" />
     <circle cx="0" cy="0" r="3.8" fill="#0f172a" />
   </g>
