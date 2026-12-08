@@ -138,7 +138,8 @@
   </g>
 
   <!-- ================================================================== -->
-  <!-- 2. eBUS-DATENLEITUNG (Grün #5ec27a, dünn, gepunktet)               -->
+  <!-- 2. SIGNALLEITUNGEN (Grün #5ec27a, dünn, gepunktet): eBUS zwischen den -->
+  <!--    Regelgeräten und Stellsignale zu Mischer und Umschaltventil        -->
   <!-- ================================================================== -->
   <g id="ebus-network">
     <path class="pipe-ebus" d="M 580 108 L 468 108 L 468 335" />
@@ -148,6 +149,11 @@
     <path class="pipe-ebus" d="M 895 108 L 1225 108 L 1225 178" />
     <path class="pipe-ebus" d="M 1225 244 L 1225 290 L 1192 290 L 1192 335" />
     <path class="pipe-ebus" d="M 1225 108 L 1315 108 L 1315 658" />
+    <!-- Signalleitung zum Umschaltventil (995/585), ergaenzt 08.12.2026 auf
+         Auftrag des Besitzers. Senkrecht wie die Leitung zum Mischer; kreuzt einmal die
+         Kaltwasserleitung bei (1010, 268), was sich nicht vermeiden laesst.
+         Endet auf dem Gehaeuserand, weil oben der Zulauf der Waermepumpe liegt. -->
+    <path class="pipe-ebus" d="M 1225 108 L 1010 108 L 1010 570" />
     <path class="ebus-pulse" d="M 580 108 L 895 108 L 1225 108 L 1225 290 L 1192 290 L 1192 335" />
   </g>
 
@@ -581,6 +587,6 @@
     <text x="1080" y="0" class="legend-txt">Trinkwarmwasser</text>
 
     <line x1="1284" y1="0" x2="1346" y2="0" stroke="#5ec27a" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round" />
-    <text x="1358" y="0" class="legend-txt">eBus</text>
+    <text x="1358" y="0" class="legend-txt">Signalleitung</text>
   </g>
 </svg>
