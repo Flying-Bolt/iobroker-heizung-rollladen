@@ -608,6 +608,26 @@ So gelöst sind das **Umschaltventil** (`device-dhw-diverter`, drei Fassungen) u
 07.12.2026 auch der **Mischer** (`device-mixer`: offen im Heizbetrieb, gesperrt im
 Warmwasserbetrieb, neutral im Stillstand).
 
+> **Farbe bekommt nur, wo auch ein Flusspfad anliegt.** Nach der Mischer-Korrektur entstand der
+> Verdacht, das Umschaltventil sei in `gas_heizen`/`wp_heizen` falsch neutral: dort heizt die
+> Anlage, also müsse doch Wasser hindurch. Der Verdacht war falsch. Das Ventil
+> (`device-dhw-diverter`, 995/585) liegt **ausschließlich im Warmwasser-Ladeweg** — zwei
+> Erzeugerzuläufe, Wärmepumpe von oben und ecoVIT von rechts, auf einen Abgang zur Rohrwendel.
+> Es wählt, **welcher Erzeuger den Speicher lädt**, nicht zwischen Heizen und Warmwasser; das
+> dafür zuständige Ventil ist ein anderes Bauteil und sitzt in der Wärmepumpe. Im Heizbetrieb
+> trägt am Umschaltventil **kein einziger** `flow-`Pfad — der Heizungsvorlauf läuft auf einer
+> ganz anderen Strecke zum Mischer. Neutral ist dort richtig; „angleichen" hätte genau den
+> Fehler erzeugt, der am Mischer behoben wurde.
+>
+> **Die Regel:** Ob ein Bauteil Farbe zeigen darf, entscheidet **nicht der Betriebsmodus**,
+> sondern ob an seinen Anschlusspunkten ein `flow-`Pfad anliegt. „Die Anlage heizt" ist kein
+> Beleg dafür, dass ein **bestimmtes** Bauteil durchströmt wird. Das ist nachprüfbar statt zu
+> vermuten: die Anschlusskoordinaten in den Pfaddaten suchen, Punkt für Punkt.
+>
+> Zu den **Ruhe-Farben** zählt dabei auch `#1e293b`: ein gesperrter Weg ist genau dann richtig,
+> wenn nichts fließt. Eine Prüfung, die nur `#f8fafc` als Ruhe gelten lässt, meldet den Mischer
+> in den Warmwasserbildern falsch an.
+
 > **Sagen, was abgeleitet ist.** Die Mischerstellung ist **keine Messung** — der Regler meldet
 > mit `Hc1MixerMovement` nur **Bewegung**, keine Position. Die Darstellung folgt dem
 > Betriebsmodus: im Warmwasserbetrieb ist der Heizkreis gesperrt (`disablehc = 1`). Wer solche

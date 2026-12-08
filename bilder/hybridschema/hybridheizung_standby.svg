@@ -411,9 +411,10 @@
   <!-- 6.6 MISCHER (3-Wege-Mischventil bei 1315, 680) -->
   <g id="device-mixer" transform="translate(1315, 680)">
     <circle cx="0" cy="0" r="22" fill="#000000" stroke="#475569" stroke-width="2" />
+    <!-- Stellung STANDBY: kein Durchfluss - alle drei Wege neutral (0 Flusspfade im Bild) -->
     <polygon points="0,0 -17,-11 -17,11" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5" />
     <polygon points="0,0 17,-11 17,11" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5" />
-    <polygon points="0,0 -11,17 11,17" fill="#5aa8d6" stroke="#0f172a" stroke-width="1.5" />
+    <polygon points="0,0 -11,17 11,17" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5" />
     <circle cx="0" cy="0" r="3.8" fill="#0f172a" />
   </g>
 
