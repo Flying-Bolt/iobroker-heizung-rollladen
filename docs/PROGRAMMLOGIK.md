@@ -606,7 +606,7 @@ hinein, während daneben der Vorlauf nach außen floss.
 | `#cbd5e1` | neutral, kein Durchfluss (Umschaltventil) |
 | `#cdd9e5` | Durchlass ohne Temperaturgefälle (Umwälzung) |
 
-> **Zwei Töne für „kein Durchfluss“, und das mit Absicht** (Arnos Entscheidung 08.12.2026): Der
+> **Zwei Töne für „kein Durchfluss“, und das mit Absicht** (Entscheidung des Besitzers 08.12.2026): Der
 > Mischer steht auf hellem Grund und bekommt `#f8fafc`, das Umschaltventil hat ein schwarzes
 > Gehäuse, auf dem der etwas dunklere Ton `#cbd5e1` besser sitzt. Die Bedeutung ist dieselbe;
 > jedes Bauteil bleibt in sich bei **einem** Ton über alle Bilder. Wer prüft, muss beide als
