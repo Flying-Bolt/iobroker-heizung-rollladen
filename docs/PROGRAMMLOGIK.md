@@ -602,7 +602,15 @@ hinein, während daneben der Vorlauf nach außen floss.
 | `#ef8b3c` | warmer Abgang, aktives Bauteil |
 | `#5aa8d6` | Rücklauf |
 | `#1e293b` | gesperrter Weg |
-| `#f8fafc` | neutral, kein Durchfluss |
+| `#f8fafc` | neutral, kein Durchfluss (Mischer) |
+| `#cbd5e1` | neutral, kein Durchfluss (Umschaltventil) |
+| `#cdd9e5` | Durchlass ohne Temperaturgefälle (Umwälzung) |
+
+> **Zwei Töne für „kein Durchfluss“, und das mit Absicht** (Arnos Entscheidung 08.12.2026): Der
+> Mischer steht auf hellem Grund und bekommt `#f8fafc`, das Umschaltventil hat ein schwarzes
+> Gehäuse, auf dem der etwas dunklere Ton `#cbd5e1` besser sitzt. Die Bedeutung ist dieselbe;
+> jedes Bauteil bleibt in sich bei **einem** Ton über alle Bilder. Wer prüft, muss beide als
+> Ruhe-Farben gelten lassen — zusammen mit `#1e293b`.
 
 So gelöst sind das **Umschaltventil** (`device-dhw-diverter`, drei Fassungen) und seit dem
 07.12.2026 auch der **Mischer** (`device-mixer`: offen im Heizbetrieb, gesperrt im

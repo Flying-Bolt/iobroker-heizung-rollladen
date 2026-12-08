@@ -39,9 +39,9 @@ FARBWORT = {
     "#ef8b3c": "warmer Abgang / aktiv",
     "#5aa8d6": "Ruecklauf",
     "#1e293b": "gesperrter Weg",
-    "#f8fafc": "neutral, kein Durchfluss",
-    "#cdd9e5": "Durchlass gedaempft (Umwaelzung)",
-    "#cbd5e1": "neutral (Ton NICHT in der Farbtabelle)",
+    "#f8fafc": "neutral, kein Durchfluss (Mischer)",
+    "#cbd5e1": "neutral, kein Durchfluss (Umschaltventil)",
+    "#cdd9e5": "Durchlass ohne Temperaturgefaelle (Umwaelzung)",
 }
 
 
