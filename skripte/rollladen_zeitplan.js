@@ -38,7 +38,7 @@ const ROOMS = [
 ];
 const AKTOR = {
     // 'Wohnzimmer': { adr: '00AB0000000001:4' },
-    'Wohnzimmer': { adr: '00AB0000000002:4' },      // HmIP-BROLL-2, Wohnzimmerfenster (angelernt 03.10.2026; Funk schwach, -94 dBm)
+    'Wohnzimmer': { adr: '00AB0000000056:4' },      // HmIP-BROLL-2, Wohnzimmerfenster (AKTOR GETAUSCHT 12.12.2026; Vorgaenger 00AB0000000002 war defekt; Funk -81/-73 dBm; Laufzeit 90/90 Werk)
     'Terrasse': { adr: '00AB0000000055:4' },      // HmIP-BROLL-2, Terrassentuer Wohnzimmer (AKTOR GETAUSCHT 29.11.2026; Vorgaenger 00AB0000000003 fuhr nur halb zu und ist abgelernt; Funk -89/-83 dBm)
     'Kueche': { adr: '00AB0000000004:4' },      // HmIP-BROLL-2, Kuechenfenster (angelernt 03.10.2026; Funk gut, -74 dBm)
     'Bad': { adr: '00AB0000000005:4' },      // HmIP-BROLL, Badezimmer 1. OG (angelernt 03.10.2026; Kanal 4 = SHUTTER_VIRTUAL_RECEIVER)
